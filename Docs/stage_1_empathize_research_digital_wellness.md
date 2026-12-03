@@ -2,7 +2,7 @@
 
 > **Project:** MindPatch — AI-Assisted Digital Detox & Wellness Planner (MindNest Wellness Labs)  
 > **Course:** Critical and Creative Thinking | **CRS:** Artificial Intelligence  
-> **Assessment Criterion Targeted:** *Empathize & Define (10 Marks — Distinguished Level)*
+> **Assessment Criterion Targeted:** *Empathize & Define (Distinguished Level)*
 
 ---
 
