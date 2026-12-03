@@ -19,9 +19,11 @@
 | **School Name** | Jain Vidyalaya |
 | **CRS Name** | Artificial Intelligence |
 | **Course Name** | Critical and Creative Thinking |
-| **Assessment Type** | Summative Assessment  |
+| **Assessment Type** | Summative Assessment |
 | **Selected Scenario** | Scenario 2: MindPatch — Digital Detox & Wellness Planner |
-| **Live Prototype ** | `[https://sites.google.com/view/mindpatch-ai-digital-detox-wel/full-page-embed]` |
+| **Live Prototype** | [Open MindPatch Prototype](https://sites.google.com/view/mindpatch-ai-digital-detox-wel/full-page-embed) <br> *Copy and paste:* `https://sites.google.com/view/mindpatch-ai-digital-detox-wel/full-page-embed` |
+| **Google Form (Feedback Survey)** | [Open Feedback Form](https://docs.google.com/forms/d/YOUR_FORM_ID/viewform) <br> *Copy and paste:* `https://docs.google.com/forms/d/YOUR_FORM_ID/viewform` |
+| **Google Form Responses** | [View Survey Responses](https://docs.google.com/spreadsheets/d/YOUR_RESPONSES_SHEET_ID/edit) <br> *Copy and paste:* `https://docs.google.com/spreadsheets/d/YOUR_RESPONSES_SHEET_ID/edit` |
 
 ---
 
