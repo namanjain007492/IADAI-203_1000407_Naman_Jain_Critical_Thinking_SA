@@ -21,7 +21,7 @@
 | **Course Name** | Critical and Creative Thinking |
 | **Assessment Type** | Summative Assessment  |
 | **Selected Scenario** | Scenario 2: MindPatch — Digital Detox & Wellness Planner |
-| **Live Prototype ** | `[https://01a23a72-0143-7602-8cf0-2f98e1a1ec35.codepen.dev/]` |
+| **Live Prototype ** | `[https://sites.google.com/view/mindpatch-ai-digital-detox-wel/full-page-embed]` |
 
 ---
 
