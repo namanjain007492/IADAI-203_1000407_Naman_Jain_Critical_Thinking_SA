@@ -1,0 +1,1 @@
+# IADAI-203_1000407_Naman_Jain_Critical_Thinking_SA
