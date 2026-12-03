@@ -22,8 +22,8 @@
 | **Assessment Type** | Summative Assessment |
 | **Selected Scenario** | Scenario 2: MindPatch — Digital Detox & Wellness Planner |
 | **Live Prototype** | [Open MindPatch Prototype](https://sites.google.com/view/mindpatch-ai-digital-detox-wel/full-page-embed) <br> *Copy and paste:* `https://sites.google.com/view/mindpatch-ai-digital-detox-wel/full-page-embed` |
-| **Google Form (Feedback Survey)** | [Open Feedback Form](https://docs.google.com/forms/d/YOUR_FORM_ID/viewform) <br> *Copy and paste:* `https://docs.google.com/forms/d/YOUR_FORM_ID/viewform` |
-| **Google Form Responses** | [View Survey Responses](https://docs.google.com/spreadsheets/d/YOUR_RESPONSES_SHEET_ID/edit) <br> *Copy and paste:* `https://docs.google.com/spreadsheets/d/YOUR_RESPONSES_SHEET_ID/edit` |
+| **Google Form (Feedback Survey)** | [Open Feedback Form](https://forms.gle/HtNYV56qu6GRe1AQ7) <br> *Copy and paste:* `https://forms.gle/HtNYV56qu6GRe1AQ7` |
+| **Google Form Responses** | [View Survey Responses](https://docs.google.com/spreadsheets/d/1rvvS-mT-eDTt9wNgBsKwf3X1jpaWC0cqPjx5m3szwEg/edit?usp=sharing) <br> *Copy and paste:* `https://docs.google.com/spreadsheets/d/1rvvS-mT-eDTt9wNgBsKwf3X1jpaWC0cqPjx5m3szwEg/edit?usp=sharing` |
 
 ---
 
