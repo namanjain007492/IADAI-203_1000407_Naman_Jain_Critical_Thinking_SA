@@ -1,0 +1,2089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MindPatch — AI Digital Detox &amp; Wellness Planner</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <!-- Inter Font -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --mp-bg: #F6F4FF;
+      --mp-surface: #FFFFFF;
+      --mp-surface-soft: #F3F0FF;
+      --mp-border: #E5DEFF;
+      --mp-text: #1E1B4B;
+      --mp-muted: #64748B;
+      --mp-accent: #7C3AED;
+      --mp-accent-soft: #EDE9FE;
+    }
+
+    /* Calm Theme Variants */
+    body.theme-lavender {
+      --mp-bg: #F6F4FF;
+      --mp-surface: #FFFFFF;
+      --mp-surface-soft: #F3F0FF;
+      --mp-border: #E5DEFF;
+      --mp-text: #1E1B4B;
+      --mp-muted: #64748B;
+      --mp-accent: #7C3AED;
+      --mp-accent-soft: #EDE9FE;
+    }
+    body.theme-sky {
+      --mp-bg: #F0F9FF;
+      --mp-surface: #FFFFFF;
+      --mp-surface-soft: #E0F2FE;
+      --mp-border: #BAE6FD;
+      --mp-text: #0C4A6E;
+      --mp-muted: #475569;
+      --mp-accent: #0284C7;
+      --mp-accent-soft: #E0F2FE;
+    }
+    body.theme-sage {
+      --mp-bg: #F0FDF9;
+      --mp-surface: #FFFFFF;
+      --mp-surface-soft: #ECFDF5;
+      --mp-border: #A7F3D0;
+      --mp-text: #064E3B;
+      --mp-muted: #475569;
+      --mp-accent: #059669;
+      --mp-accent-soft: #D1FAE5;
+    }
+    body.theme-night {
+      --mp-bg: #0F172A;
+      --mp-surface: #1E293B;
+      --mp-surface-soft: #273549;
+      --mp-border: #334155;
+      --mp-text: #F1F5F9;
+      --mp-muted: #94A3B8;
+      --mp-accent: #A78BFA;
+      --mp-accent-soft: #312E81;
+    }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background-color: var(--mp-bg);
+      color: var(--mp-text);
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    /* Accessible Large-Text Mode */
+    body.large-text {
+      font-size: 112%;
+    }
+    body.large-text .text-xs { font-size: 0.875rem !important; }
+    body.large-text .text-sm { font-size: 1rem !important; }
+
+    .mp-card {
+      background-color: var(--mp-surface);
+      border: 1px solid var(--mp-border);
+      transition: background-color 0.3s ease, border-color 0.3s ease, transform 0.2s ease;
+    }
+    .mp-soft {
+      background-color: var(--mp-surface-soft);
+      border: 1px solid var(--mp-border);
+    }
+    .mp-muted { color: var(--mp-muted); }
+
+    body.theme-night input,
+    body.theme-night select,
+    body.theme-night textarea {
+      background-color: #0F172A;
+      color: #F8FAFC;
+      border-color: #475569;
+    }
+
+    /* Smooth screen transition */
+    .screen-panel {
+      animation: fadeSlide 0.28s ease-out;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Breathing Circle */
+    .breath-orb {
+      transition: transform 4s ease-in-out, box-shadow 1.2s ease, background-color 1.2s ease;
+    }
+    .breath-inhale {
+      transform: scale(1.38);
+      box-shadow: 0 0 40px rgba(124, 58, 237, 0.35);
+    }
+    .breath-hold {
+      transform: scale(1.38);
+      box-shadow: 0 0 50px rgba(2, 132, 199, 0.4);
+    }
+    .breath-exhale {
+      transform: scale(0.82);
+      box-shadow: 0 0 18px rgba(5, 150, 105, 0.25);
+    }
+
+    /* Flowchart active node glow */
+    .flow-node {
+      transition: all 0.3s ease;
+    }
+    .flow-node-active {
+      border-color: #7C3AED !important;
+      background-color: #EDE9FE !important;
+      color: #4C1D95 !important;
+      box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.2);
+      transform: translateY(-2px);
+    }
+    body.theme-night .flow-node-active {
+      background-color: #312E81 !important;
+      color: #EDE9FE !important;
+      border-color: #A78BFA !important;
+    }
+
+    /* Custom Scrollbar */
+    ::-webkit-scrollbar { width: 7px; height: 7px; }
+    ::-webkit-scrollbar-track { background: transparent; }
+    ::-webkit-scrollbar-thumb { background: #CBD5E1; border-radius: 9999px; }
+  </style>
+</head>
+<body class="theme-lavender min-h-screen flex flex-col">
+
+  <!-- Floating Toast Notification Container (No alert/confirm) -->
+  <div id="toast-container" class="fixed bottom-20 lg:bottom-6 right-4 sm:right-6 z-50 flex flex-col gap-2.5 max-w-sm w-[calc(100%-2rem)] sm:w-full pointer-events-none"></div>
+
+  <!-- App Layout Wrapper -->
+  <div class="flex flex-1 min-h-screen">
+
+    <!-- DESKTOP SIDEBAR -->
+    <aside class="hidden lg:flex lg:flex-col w-64 shrink-0 mp-card border-r sticky top-0 h-screen p-5 justify-between z-30">
+      <div>
+        <!-- Brand -->
+        <div class="flex items-center gap-3 mb-7">
+          <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-violet-600 via-indigo-500 to-sky-500 flex items-center justify-center text-white font-extrabold text-xl shadow-md">
+            🧘
+          </div>
+          <div>
+            <h1 class="text-lg font-extrabold tracking-tight leading-none">MindPatch</h1>
+            <p class="text-[11px] mp-muted font-medium mt-1">MindNest Wellness Labs</p>
+          </div>
+        </div>
+
+        <!-- 7-Screen Navigation -->
+        <nav class="space-y-1.5" aria-label="Main Navigation">
+          <button onclick="switchScreen('home')" data-nav="home" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-bold transition text-left bg-violet-600 text-white shadow-sm">
+            <span>🏠</span> Home Dashboard
+          </button>
+          <button onclick="switchScreen('mood')" data-nav="mood" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-semibold transition text-left hover:bg-violet-50/70">
+            <span>😊</span> Mood Logger
+          </button>
+          <button onclick="switchScreen('screentime')" data-nav="screentime" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-semibold transition text-left hover:bg-violet-50/70">
+            <span>📱</span> Screen-Time
+          </button>
+          <button onclick="switchScreen('aiplanner')" data-nav="aiplanner" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-semibold transition text-left hover:bg-violet-50/70">
+            <span>🤖</span> AI Detox Planner
+          </button>
+          <button onclick="switchScreen('journal')" data-nav="journal" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-semibold transition text-left hover:bg-violet-50/70">
+            <span>📓</span> Gratitude Journal
+          </button>
+          <button onclick="switchScreen('habits')" data-nav="habits" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-semibold transition text-left hover:bg-violet-50/70">
+            <span>🌱</span> Habits &amp; Rewards
+          </button>
+          <button onclick="switchScreen('toolkit')" data-nav="toolkit" class="nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-semibold transition text-left hover:bg-violet-50/70">
+            <span>🎧</span> Calm Toolkit &amp; UX
+          </button>
+        </nav>
+      </div>
+
+      <!-- Sidebar Footer XP Card -->
+      <div class="mp-soft rounded-2xl p-4 space-y-2">
+        <div class="flex items-center justify-between text-xs font-bold">
+          <span>✨ Mindful XP</span>
+          <span id="sidebar-xp" class="text-violet-600 font-extrabold">240 XP</span>
+        </div>
+        <div class="w-full h-2 bg-slate-200/70 rounded-full overflow-hidden">
+          <div id="sidebar-xp-bar" class="h-full bg-gradient-to-r from-violet-500 to-sky-500 rounded-full transition-all duration-500" style="width: 60%"></div>
+        </div>
+        <p class="text-[11px] mp-muted">Calm-tech mode active • Local data saved</p>
+      </div>
+    </aside>
+
+    <!-- MAIN COLUMN -->
+    <div class="flex-1 flex flex-col min-w-0 pb-20 lg:pb-6">
+
+      <!-- TOP HEADER BAR -->
+      <header class="sticky top-0 z-30 mp-card border-b backdrop-blur-md bg-opacity-90 px-4 sm:px-6 py-3">
+        <div class="max-w-6xl mx-auto flex flex-wrap items-center justify-between gap-3">
+          <!-- Mobile Brand + Current Screen Title -->
+          <div class="flex items-center gap-2.5">
+            <div class="lg:hidden w-9 h-9 rounded-xl bg-gradient-to-br from-violet-600 to-sky-500 flex items-center justify-center text-white text-base shadow">
+              🧘
+            </div>
+            <div>
+              <h2 id="header-screen-title" class="text-base sm:text-lg font-extrabold leading-tight">Home Dashboard</h2>
+              <p class="text-[11px] mp-muted hidden sm:block">MindPatch AI-Assisted Digital Detox &amp; Wellness Planner</p>
+            </div>
+          </div>
+
+          <!-- Header Controls: Wellness Score, Streak, Quick Nudge, Theme Switcher, Large Text -->
+          <div class="flex flex-wrap items-center gap-2">
+            <!-- Live Wellness Score Pill -->
+            <div class="px-3 py-1.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 text-xs font-extrabold flex items-center gap-1.5" title="Live Wellness Score">
+              <span>💚</span>
+              <span>Score: <span id="hdr-wellness-score">78</span>/100</span>
+            </div>
+
+            <!-- Streak Badge -->
+            <div class="px-3 py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-xs font-extrabold flex items-center gap-1" title="Active Wellness Streak">
+              <span>🔥</span>
+              <span id="hdr-streak">5d</span>
+            </div>
+
+            <!-- Quick Nudge Trigger -->
+            <button onclick="triggerContextualNudge()" class="px-3 py-1.5 rounded-xl bg-violet-600 hover:bg-violet-700 text-white text-xs font-bold transition shadow-sm flex items-center gap-1">
+              <span>✨</span> <span class="hidden sm:inline">Quick Nudge</span>
+            </button>
+
+            <!-- Calm Theme Switcher -->
+            <select id="theme-switcher" onchange="applyTheme(this.value)" aria-label="Calm Theme Switcher"
+              class="px-2.5 py-1.5 rounded-xl border border-slate-200 text-xs font-bold bg-white text-slate-700 focus:outline-none focus:ring-2 focus:ring-violet-400">
+              <option value="lavender">💜 Lavender Calm</option>
+              <option value="sky">🩵 Pastel Sky</option>
+              <option value="sage">🌿 Sage Zen</option>
+              <option value="night">🌙 Night Wind-Down</option>
+            </select>
+
+            <!-- Accessible Large-Text Toggle -->
+            <button id="btn-large-text" onclick="toggleLargeText()" title="Toggle Accessible Large Text"
+              class="px-2.5 py-1.5 rounded-xl border border-slate-200 bg-white text-slate-700 hover:bg-slate-100 text-xs font-extrabold transition">
+              Aa+
+            </button>
+          </div>
+        </div>
+      </header>
+
+      <!-- SCREENS CONTAINER -->
+      <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-6">
+
+        <!-- =============================================================== -->
+        <!-- SCREEN 1: HOME DASHBOARD                                        -->
+        <!-- =============================================================== -->
+        <section id="screen-home" class="screen-panel space-y-6">
+          <!-- Top Hero: Wellness Ring + 4 KPIs -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Wellness Score Ring Card -->
+            <div class="lg:col-span-5 mp-card rounded-3xl p-6 shadow-sm flex items-center gap-5">
+              <div class="relative w-28 h-28 shrink-0">
+                <svg class="w-full h-full -rotate-90" viewBox="0 0 100 100">
+                  <circle cx="50" cy="50" r="42" stroke="currentColor" stroke-width="10" fill="none" class="text-violet-100" />
+                  <circle id="wellness-ring-circle" cx="50" cy="50" r="42" stroke="#7C3AED" stroke-width="10" fill="none"
+                    stroke-linecap="round" stroke-dasharray="264" stroke-dashoffset="58" style="transition: stroke-dashoffset 0.6s ease;" />
+                </svg>
+                <div class="absolute inset-0 flex flex-col items-center justify-center">
+                  <span id="home-score-num" class="text-2xl font-extrabold">78</span>
+                  <span class="text-[10px] mp-muted font-bold uppercase">Wellness</span>
+                </div>
+              </div>
+              <div class="space-y-1.5">
+                <span class="inline-block px-2.5 py-0.5 rounded-full bg-violet-100 text-violet-800 text-[11px] font-bold">Daily Balance</span>
+                <h3 class="text-lg font-extrabold leading-snug">You're doing well today!</h3>
+                <p id="home-score-msg" class="text-xs mp-muted leading-relaxed">
+                  Your mood is steady and your mindful habits are building momentum. Take a short screen break soon.
+                </p>
+              </div>
+            </div>
+
+            <!-- 4 Summary KPIs -->
+            <div class="lg:col-span-7 grid grid-cols-2 sm:grid-cols-4 gap-3.5">
+              <div class="mp-card rounded-3xl p-4 shadow-sm flex flex-col justify-between">
+                <span class="text-xs mp-muted font-semibold">Current Mood</span>
+                <div id="kpi-mood" class="text-2xl font-extrabold mt-2">😌 4/5</div>
+                <span id="kpi-mood-label" class="text-[11px] text-emerald-600 font-bold mt-1">Calm</span>
+              </div>
+              <div class="mp-card rounded-3xl p-4 shadow-sm flex flex-col justify-between">
+                <span class="text-xs mp-muted font-semibold">Screen Time</span>
+                <div id="kpi-screen" class="text-2xl font-extrabold mt-2">4.5h</div>
+                <span id="kpi-screen-status" class="text-[11px] text-sky-600 font-bold mt-1">Under 5h goal</span>
+              </div>
+              <div class="mp-card rounded-3xl p-4 shadow-sm flex flex-col justify-between">
+                <span class="text-xs mp-muted font-semibold">Active Streak</span>
+                <div id="kpi-streak" class="text-2xl font-extrabold mt-2">5 🔥</div>
+                <span class="text-[11px] text-amber-600 font-bold mt-1">Days strong</span>
+              </div>
+              <div class="mp-card rounded-3xl p-4 shadow-sm flex flex-col justify-between">
+                <span class="text-xs mp-muted font-semibold">Detox Mins</span>
+                <div id="kpi-detox" class="text-2xl font-extrabold mt-2">35m</div>
+                <span class="text-[11px] text-violet-600 font-bold mt-1">Tech-free time</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick 1-Click Mood Check-in Strip -->
+          <div class="mp-card rounded-3xl p-5 shadow-sm">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div>
+                <h3 class="text-sm font-extrabold">⚡ Quick 1-Click Mood Check-In</h3>
+                <p class="text-xs mp-muted">Tap how you feel right now to instantly update your dashboard &amp; AI nudges.</p>
+              </div>
+              <div class="flex flex-wrap gap-2">
+                <button onclick="quickMoodCheckin(1)" class="px-3.5 py-2 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-800 border border-rose-200 text-xs font-bold transition">😫 1 Overwhelmed</button>
+                <button onclick="quickMoodCheckin(2)" class="px-3.5 py-2 rounded-2xl bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 text-xs font-bold transition">😴 2 Drained</button>
+                <button onclick="quickMoodCheckin(3)" class="px-3.5 py-2 rounded-2xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 text-xs font-bold transition">😐 3 Neutral</button>
+                <button onclick="quickMoodCheckin(4)" class="px-3.5 py-2 rounded-2xl bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 text-xs font-bold transition">😌 4 Calm</button>
+                <button onclick="quickMoodCheckin(5)" class="px-3.5 py-2 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-200 text-xs font-bold transition">😄 5 Energized</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- AI Contextual Nudge Card & Daily Wellness Tip Card -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            <!-- Live AI Contextual Nudge -->
+            <div class="lg:col-span-7 rounded-3xl bg-gradient-to-br from-violet-600 via-indigo-600 to-sky-600 text-white p-6 shadow-md flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between gap-2 mb-2">
+                  <span class="px-3 py-1 rounded-full bg-white/20 text-xs font-bold">🤖 Live AI Contextual Nudge</span>
+                  <span id="nudge-status-tag" class="text-xs text-violet-100 font-semibold">Active Now</span>
+                </div>
+                <h3 id="home-nudge-title" class="text-xl font-extrabold mt-1">Take a 5-Minute Breathing Break</h3>
+                <p id="home-nudge-desc" class="text-sm text-indigo-100 mt-1.5 leading-relaxed">
+                  You've been studying on screens steadily. A quick 5-minute tech-free pause resets your focus and lowers eye strain.
+                </p>
+              </div>
+              <div class="flex flex-wrap gap-2.5 mt-5">
+                <button onclick="startQuickBreakFromHome()" class="px-4 py-2.5 rounded-2xl bg-white text-violet-700 hover:bg-violet-50 font-extrabold text-xs sm:text-sm transition shadow-sm">
+                  ⏱️ Start 5-Min Break
+                </button>
+                <button onclick="snoozeNudge()" class="px-4 py-2.5 rounded-2xl bg-white/15 hover:bg-white/25 border border-white/30 text-white font-bold text-xs sm:text-sm transition">
+                  💤 Snooze 30m
+                </button>
+                <button onclick="triggerContextualNudge()" class="px-4 py-2.5 rounded-2xl bg-indigo-900/40 hover:bg-indigo-900/60 border border-white/20 text-white font-bold text-xs sm:text-sm transition">
+                  ✨ Simulate New AI Nudge
+                </button>
+              </div>
+            </div>
+
+            <!-- Daily Wellness Tip Card -->
+            <div class="lg:col-span-5 mp-card rounded-3xl p-6 shadow-sm flex flex-col justify-between">
+              <div>
+                <div class="flex items-center justify-between mb-2">
+                  <span class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-bold">🌿 Daily Wellness Tip</span>
+                  <span id="bookmarked-count" class="text-xs mp-muted font-semibold">0 bookmarked</span>
+                </div>
+                <h3 id="tip-title" class="text-base font-extrabold mt-2">Grayscale Mode Before Bed</h3>
+                <p id="tip-body" class="text-sm mp-muted mt-1.5 leading-relaxed">
+                  Turning your phone display to grayscale after 9 PM reduces dopamine-driven scrolling and helps your brain wind down naturally.
+                </p>
+              </div>
+              <div class="flex gap-2 mt-5">
+                <button onclick="nextWellnessTip()" class="flex-1 py-2.5 px-3 rounded-2xl bg-violet-50 hover:bg-violet-100 text-violet-800 font-bold text-xs transition">
+                  ➡️ Next Tip
+                </button>
+                <button onclick="bookmarkCurrentTip()" id="btn-bookmark-tip" class="flex-1 py-2.5 px-3 rounded-2xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-xs transition">
+                  🔖 Bookmark Tip
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- GRAPH 1: Wellness Balance Radar Chart -->
+          <div class="mp-card rounded-3xl p-6 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+              <div>
+                <h3 class="text-base font-extrabold">🕸️ Wellness Balance Radar</h3>
+                <p class="text-xs mp-muted">Multi-dimensional snapshot of your digital and emotional well-being.</p>
+              </div>
+              <span class="px-3 py-1 rounded-full bg-violet-100 text-violet-800 text-xs font-bold">Live Auto-Updating</span>
+            </div>
+            <div class="h-72 max-w-xl mx-auto relative">
+              <canvas id="chart-radar"></canvas>
+            </div>
+            <!-- MANDATORY GRAPH EXPLANATION BOX -->
+            <div class="mt-5 p-4 rounded-2xl mp-soft text-xs sm:text-sm">
+              <p class="font-extrabold text-violet-700 mb-1">What this graph represents:</p>
+              <p class="mp-muted leading-relaxed">
+                This radar chart maps your current well-being across five core pillars: <strong>Emotional Balance</strong>, <strong>Screen Hygiene</strong>, <strong>Focus/Detox</strong>, <strong>Gratitude</strong>, and <strong>Habit Consistency</strong> (each scored 0–100). A wider, evenly balanced polygon shows healthy daily equilibrium, while any inward dip highlights which area needs gentle support—guiding MindPatch's AI to prioritize tailored nudges for that specific pillar.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- SCREEN 2: MOOD LOGGER                                           -->
+        <!-- =============================================================== -->
+        <section id="screen-mood" class="screen-panel hidden space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Mood Input Form -->
+            <div id="mood-input-card" class="lg:col-span-6 rounded-3xl border border-sky-200 bg-sky-50/70 p-6 shadow-sm transition-colors duration-300">
+              <h3 class="text-lg font-extrabold mb-1">😊 Log Your Current Mood</h3>
+              <p class="text-xs mp-muted mb-5">Slide to match your emotional state, set your energy, and tag what's influencing you.</p>
+
+              <!-- Emoji Display & Slider -->
+              <div class="text-center mb-4">
+                <div id="mood-big-emoji" class="text-6xl select-none transition-transform duration-200">😌</div>
+                <div id="mood-big-label" class="text-base font-extrabold mt-2 text-sky-900">4 — Calm &amp; Balanced</div>
+              </div>
+              <input id="mood-slider" type="range" min="1" max="5" value="4" oninput="updateMoodPreview(this.value)"
+                class="w-full accent-violet-600 cursor-pointer mb-1" />
+              <div class="flex justify-between text-[11px] font-semibold mp-muted mb-5">
+                <span>1 Overwhelmed</span>
+                <span>3 Neutral</span>
+                <span>5 Energized</span>
+              </div>
+
+              <!-- Energy Level Slider -->
+              <div class="mb-4">
+                <div class="flex justify-between text-xs font-bold mb-1">
+                  <span>⚡ Energy Level (1–10)</span>
+                  <span id="energy-val-label" class="text-violet-700">7 / 10</span>
+                </div>
+                <input id="energy-slider" type="range" min="1" max="10" value="7" oninput="document.getElementById('energy-val-label').textContent = this.value + ' / 10'"
+                  class="w-full accent-sky-600 cursor-pointer" />
+              </div>
+
+              <!-- Trigger / Context Tags -->
+              <div class="mb-4">
+                <p class="text-xs font-bold mb-2">🏷️ Select Context / Triggers:</p>
+                <div id="mood-tags-container" class="flex flex-wrap gap-2">
+                  <button type="button" onclick="toggleMoodTag(this, 'Academic Stress')" class="mood-tag-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:border-violet-400 transition">📚 Academic Stress</button>
+                  <button type="button" onclick="toggleMoodTag(this, 'Late-Night Scroll')" class="mood-tag-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:border-violet-400 transition">📱 Late-Night Scroll</button>
+                  <button type="button" onclick="toggleMoodTag(this, 'Exam Prep')" class="mood-tag-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:border-violet-400 transition">📝 Exam Prep</button>
+                  <button type="button" onclick="toggleMoodTag(this, 'Social Overload')" class="mood-tag-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:border-violet-400 transition">💬 Social Overload</button>
+                  <button type="button" onclick="toggleMoodTag(this, 'Good Sleep')" class="mood-tag-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:border-violet-400 transition">😴 Good Sleep</button>
+                  <button type="button" onclick="toggleMoodTag(this, 'Outdoors')" class="mood-tag-btn px-3 py-1.5 rounded-xl text-xs font-bold bg-white border border-slate-200 text-slate-700 hover:border-violet-400 transition">🌳 Outdoors</button>
+                </div>
+              </div>
+
+              <!-- Short Reflection Note -->
+              <textarea id="mood-note-input" rows="2" placeholder="Short reflection note (optional)..."
+                class="w-full px-3.5 py-2.5 rounded-2xl border border-slate-200 bg-white text-sm mb-4 focus:outline-none focus:ring-2 focus:ring-violet-400"></textarea>
+
+              <button onclick="logMoodEntry()" class="w-full py-3 rounded-2xl bg-violet-600 hover:bg-violet-700 text-white font-extrabold text-sm transition shadow-sm">
+                💾 Log Mood Entry (+15 XP)
+              </button>
+            </div>
+
+            <!-- Filterable Mood History Timeline -->
+            <div class="lg:col-span-6 mp-card rounded-3xl p-6 shadow-sm flex flex-col">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <div>
+                  <h3 class="text-lg font-extrabold">🕒 Mood History Timeline</h3>
+                  <p class="text-xs mp-muted">Filter your emotional entries or remove old logs.</p>
+                </div>
+                <select id="mood-history-filter" onchange="renderMoodHistory()"
+                  class="px-3 py-1.5 rounded-xl border border-slate-200 text-xs font-bold bg-white text-slate-700">
+                  <option value="all">All Moods</option>
+                  <option value="5">😄 5 - Energized</option>
+                  <option value="4">😌 4 - Calm</option>
+                  <option value="3">😐 3 - Neutral</option>
+                  <option value="2">😴 2 - Drained</option>
+                  <option value="1">😫 1 - Overwhelmed</option>
+                </select>
+              </div>
+              <div id="mood-history-list" class="space-y-2.5 flex-1 max-h-[380px] overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+
+          <!-- GRAPH 2: 7-Day Mood vs. Screen-Time Correlation Chart -->
+          <div class="mp-card rounded-3xl p-6 shadow-sm">
+            <h3 class="text-base font-extrabold mb-3">📊 7-Day Mood vs. Screen-Time Correlation</h3>
+            <div class="h-72 relative">
+              <canvas id="chart-mood-screen"></canvas>
+            </div>
+            <!-- MANDATORY GRAPH EXPLANATION BOX -->
+            <div class="mt-5 p-4 rounded-2xl mp-soft text-xs sm:text-sm">
+              <p class="font-extrabold text-violet-700 mb-1">What this graph represents:</p>
+              <p class="mp-muted leading-relaxed">
+                This dual-axis chart compares your daily <strong>Screen Time in hours</strong> (pastel blue bars, left axis) against your <strong>Average Mood Score from 1 to 5</strong> (violet trendline, right axis) across the past 7 days. Watch for an inverse pattern—days where screen time spikes above 6 hours often coincide with lower mood scores. MindPatch uses this correlation to trigger proactive detox breaks before digital fatigue sets in.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- SCREEN 3: SCREEN-TIME INPUT DASHBOARD                           -->
+        <!-- =============================================================== -->
+        <section id="screen-screentime" class="screen-panel hidden space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Screen-Time Sliders & Goal -->
+            <div class="lg:col-span-7 mp-card rounded-3xl p-6 shadow-sm space-y-5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-lg font-extrabold">📱 Daily Screen-Time Input</h3>
+                  <p class="text-xs mp-muted">Adjust hours manually or sync simulated phone usage.</p>
+                </div>
+                <button id="btn-sync-phone" onclick="syncSimulatedPhoneData()"
+                  class="px-3.5 py-2 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs transition shadow-sm flex items-center gap-1.5">
+                  🔄 Sync Simulated Phone Data
+                </button>
+              </div>
+
+              <!-- 4 Category Sliders + Numeric Inputs -->
+              <div class="space-y-4">
+                <div>
+                  <div class="flex justify-between items-center text-xs font-bold mb-1">
+                    <span>📸 Social Media</span>
+                    <input id="st-num-social" type="number" min="0" max="10" step="0.5" value="1.5" oninput="syncScreenInput('social', this.value)"
+                      class="w-16 px-2 py-0.5 rounded-lg border text-right font-bold" />
+                  </div>
+                  <input id="st-range-social" type="range" min="0" max="8" step="0.5" value="1.5" oninput="syncScreenInput('social', this.value)" class="w-full accent-rose-500" />
+                </div>
+
+                <div>
+                  <div class="flex justify-between items-center text-xs font-bold mb-1">
+                    <span>🎓 Study &amp; Lectures</span>
+                    <input id="st-num-study" type="number" min="0" max="10" step="0.5" value="1.5" oninput="syncScreenInput('study', this.value)"
+                      class="w-16 px-2 py-0.5 rounded-lg border text-right font-bold" />
+                  </div>
+                  <input id="st-range-study" type="range" min="0" max="8" step="0.5" value="1.5" oninput="syncScreenInput('study', this.value)" class="w-full accent-emerald-500" />
+                </div>
+
+                <div>
+                  <div class="flex justify-between items-center text-xs font-bold mb-1">
+                    <span>🎬 Entertainment &amp; Video</span>
+                    <input id="st-num-ent" type="number" min="0" max="10" step="0.5" value="1.0" oninput="syncScreenInput('ent', this.value)"
+                      class="w-16 px-2 py-0.5 rounded-lg border text-right font-bold" />
+                  </div>
+                  <input id="st-range-ent" type="range" min="0" max="8" step="0.5" value="1.0" oninput="syncScreenInput('ent', this.value)" class="w-full accent-amber-500" />
+                </div>
+
+                <div>
+                  <div class="flex justify-between items-center text-xs font-bold mb-1">
+                    <span>🎮 Gaming</span>
+                    <input id="st-num-gaming" type="number" min="0" max="10" step="0.5" value="0.5" oninput="syncScreenInput('gaming', this.value)"
+                      class="w-16 px-2 py-0.5 rounded-lg border text-right font-bold" />
+                  </div>
+                  <input id="st-range-gaming" type="range" min="0" max="8" step="0.5" value="0.5" oninput="syncScreenInput('gaming', this.value)" class="w-full accent-violet-500" />
+                </div>
+              </div>
+
+              <!-- Daily Goal Limit Slider & Warning Badge -->
+              <div class="mp-soft rounded-2xl p-4 space-y-2">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-xs font-extrabold">🎯 Daily Screen-Time Goal Limit: <span id="st-goal-label" class="text-violet-700">5.0 hrs</span></span>
+                  <span id="st-limit-badge" class="px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold">
+                    ✅ Within Goal (4.5h / 5.0h)
+                  </span>
+                </div>
+                <input id="st-goal-slider" type="range" min="2" max="8" step="0.5" value="5" oninput="updateScreenGoal(this.value)" class="w-full accent-violet-600" />
+              </div>
+
+              <button onclick="logTodayScreenTime()" class="w-full py-3 rounded-2xl bg-violet-600 hover:bg-violet-700 text-white font-extrabold text-sm transition shadow-sm">
+                💾 Log Today's Screen Time (+15 XP)
+              </button>
+            </div>
+
+            <!-- Focus Mode / App Blocker Toggles -->
+            <div class="lg:col-span-5 mp-card rounded-3xl p-6 shadow-sm flex flex-col justify-between">
+              <div>
+                <h3 class="text-lg font-extrabold mb-1">🛡️ Focus Mode &amp; App Blocker</h3>
+                <p class="text-xs mp-muted mb-4">Toggle distracting apps to simulate gentle blocking during study sessions.</p>
+                <div id="app-blocker-list" class="space-y-2.5"></div>
+              </div>
+              <div class="mt-5 p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-900">
+                <div class="text-xs font-bold uppercase tracking-wide text-emerald-700">Estimated Focus Time Saved</div>
+                <div id="blocked-time-saved" class="text-2xl font-extrabold mt-0.5">45 mins / day</div>
+                <p class="text-[11px] text-emerald-700 mt-1">Blocking high-dopamine feeds reduces context switching by up to 40%.</p>
+              </div>
+            </div>
+          </div>
+
+          <!-- GRAPH 3: Screen-Time Category Breakdown Doughnut Chart -->
+          <div class="mp-card rounded-3xl p-6 shadow-sm">
+            <h3 class="text-base font-extrabold mb-3">🍩 Screen-Time Category Breakdown</h3>
+            <div class="h-64 max-w-md mx-auto relative">
+              <canvas id="chart-screentime-doughnut"></canvas>
+            </div>
+            <!-- MANDATORY GRAPH EXPLANATION BOX -->
+            <div class="mt-5 p-4 rounded-2xl mp-soft text-xs sm:text-sm">
+              <p class="font-extrabold text-violet-700 mb-1">What this graph represents:</p>
+              <p class="mp-muted leading-relaxed">
+                This doughnut chart breaks down your total daily screen hours across four categories: <strong>Social Media</strong>, <strong>Study &amp; Lectures</strong>, <strong>Entertainment &amp; Video</strong>, and <strong>Gaming</strong>. Looking at the proportions helps you distinguish productive academic screen time from passive scrolling. MindPatch uses the non-study share to calculate your Screen Hygiene score and recommend targeted app-blocker toggles.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- SCREEN 4: AI DETOX PLANNER & ADAPTIVE ENGINE                    -->
+        <!-- =============================================================== -->
+        <section id="screen-aiplanner" class="screen-panel hidden space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Rule-Based AI Detox Controls -->
+            <div class="lg:col-span-6 mp-card rounded-3xl p-6 shadow-sm space-y-4">
+              <div>
+                <h3 class="text-lg font-extrabold">🤖 AI Detox Planner Controls</h3>
+                <p class="text-xs mp-muted">Adjust context inputs to run MindPatch's rule-based AI engine.</p>
+              </div>
+
+              <div class="grid grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs font-bold mb-1">Mood Score (1–5)</label>
+                  <select id="ai-in-mood" onchange="generateAIDetoxPlan()" class="w-full px-3 py-2 rounded-xl border text-sm font-semibold">
+                    <option value="1">1 — Overwhelmed</option>
+                    <option value="2">2 — Drained</option>
+                    <option value="3">3 — Neutral</option>
+                    <option value="4" selected>4 — Calm</option>
+                    <option value="5">5 — Energized</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold mb-1">Screen Time (hrs)</label>
+                  <input id="ai-in-screen" type="number" min="0" max="14" step="0.5" value="4.5" onchange="generateAIDetoxPlan()"
+                    class="w-full px-3 py-2 rounded-xl border text-sm font-semibold" />
+                </div>
+                <div>
+                  <label class="block text-xs font-bold mb-1">Time of Day</label>
+                  <select id="ai-in-time" onchange="generateAIDetoxPlan()" class="w-full px-3 py-2 rounded-xl border text-sm font-semibold">
+                    <option value="Morning">Morning</option>
+                    <option value="Afternoon">Afternoon</option>
+                    <option value="Evening" selected>Evening</option>
+                    <option value="Late Night">Late Night</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-xs font-bold mb-1">Routine Pattern</label>
+                  <select id="ai-in-routine" onchange="generateAIDetoxPlan()" class="w-full px-3 py-2 rounded-xl border text-sm font-semibold">
+                    <option value="Exam Week">Exam Week</option>
+                    <option value="Regular Classes" selected>Regular Classes</option>
+                    <option value="Weekend">Weekend</option>
+                  </select>
+                </div>
+              </div>
+
+              <button onclick="generateAIDetoxPlan(true)" class="w-full py-3 rounded-2xl bg-violet-600 hover:bg-violet-700 text-white font-extrabold text-sm transition shadow-sm">
+                ⚡ Generate AI Detox Plan
+              </button>
+
+              <!-- Generated Step-by-Step Schedule -->
+              <div class="mp-soft rounded-2xl p-4 space-y-2.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-xs font-extrabold text-violet-700">📋 Tailored Detox Schedule</span>
+                  <span id="ai-rule-badge" class="px-2 py-0.5 rounded-md bg-violet-200 text-violet-900 text-[10px] font-bold">Rule Active</span>
+                </div>
+                <ul id="ai-plan-steps" class="space-y-2 text-xs sm:text-sm"></ul>
+              </div>
+            </div>
+
+            <!-- Interactive Detox Countdown Timer -->
+            <div class="lg:col-span-6 mp-card rounded-3xl p-6 shadow-sm flex flex-col justify-between">
+              <div>
+                <h3 class="text-lg font-extrabold mb-1">⏱️ Interactive Detox Countdown Timer</h3>
+                <p class="text-xs mp-muted mb-4">Put your phone down and complete a tech-free break to earn +25 XP.</p>
+
+                <!-- Presets -->
+                <div class="flex gap-2 mb-5">
+                  <button onclick="setDetoxTimer(5)" class="flex-1 py-2 rounded-xl bg-violet-50 hover:bg-violet-100 text-violet-800 font-bold text-xs transition">5 min</button>
+                  <button onclick="setDetoxTimer(10)" class="flex-1 py-2 rounded-xl bg-sky-50 hover:bg-sky-100 text-sky-800 font-bold text-xs transition">10 min</button>
+                  <button onclick="setDetoxTimer(20)" class="flex-1 py-2 rounded-xl bg-emerald-50 hover:bg-emerald-100 text-emerald-800 font-bold text-xs transition">20 min</button>
+                </div>
+
+                <!-- Timer Display -->
+                <div class="mp-soft rounded-3xl py-8 text-center mb-5">
+                  <div id="detox-timer-display" class="text-5xl sm:text-6xl font-extrabold tracking-tight text-violet-700">05:00</div>
+                  <p id="detox-timer-status" class="text-xs mp-muted font-semibold mt-2">Ready for a mindful pause</p>
+                </div>
+              </div>
+
+              <!-- Controls -->
+              <div class="grid grid-cols-3 gap-2.5">
+                <button onclick="startDetoxTimer()" class="py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition">▶ Start</button>
+                <button onclick="pauseDetoxTimer()" class="py-2.5 rounded-2xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs sm:text-sm transition">⏸ Pause</button>
+                <button onclick="resetDetoxTimer()" class="py-2.5 rounded-2xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-xs sm:text-sm transition">↺ Reset</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Interactive AI Logic Flowchart Visualizer -->
+          <div class="mp-card rounded-3xl p-6 shadow-sm">
+            <h3 class="text-base font-extrabold mb-1">🔀 Interactive AI Logic Flowchart Visualizer</h3>
+            <p class="text-xs mp-muted mb-4">Highlights the exact decision path triggered by your current Mood, Screen Time, and Time of Day.</p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-center">
+              <!-- Node 1: Inputs -->
+              <div id="flow-node-input" class="flow-node flow-node-active rounded-2xl border-2 border-slate-200 p-4 text-xs">
+                <div class="font-extrabold uppercase tracking-wider mb-1">1. User Context Inputs</div>
+                <div id="flow-input-summary" class="font-medium">Mood: 4/5 • Screen: 4.5h • Evening</div>
+              </div>
+              <!-- Node 2: Decision Rules -->
+              <div class="space-y-2">
+                <div id="flow-rule-high" class="flow-node rounded-2xl border-2 border-slate-200 p-3 text-xs">
+                  <strong>Rule A (High Fatigue):</strong> Mood &lt; 3 &amp; Screen &gt; 2h → 20m Walk
+                </div>
+                <div id="flow-rule-night" class="flow-node rounded-2xl border-2 border-slate-200 p-3 text-xs">
+                  <strong>Rule B (Night Wind-Down):</strong> Late Night / Evening &amp; Screen &gt; 4h → Blue-Light Detox
+                </div>
+                <div id="flow-rule-balanced" class="flow-node rounded-2xl border-2 border-slate-200 p-3 text-xs">
+                  <strong>Rule C (Preventive):</strong> Balanced state → 5m Mindful Breathing
+                </div>
+              </div>
+              <!-- Node 3: Adaptive Output -->
+              <div id="flow-node-output" class="flow-node flow-node-active rounded-2xl border-2 border-slate-200 p-4 text-xs">
+                <div class="font-extrabold uppercase tracking-wider mb-1">3. Adaptive AI Output</div>
+                <div id="flow-output-summary" class="font-medium">Blue-Light Wind-Down + Gentle Evening Nudge</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 5-Day Adaptive Learning Simulator & GRAPH 4 -->
+          <div class="mp-card rounded-3xl p-6 shadow-sm">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+              <div>
+                <h3 class="text-base font-extrabold">📈 5-Day AI Adaptation &amp; Mood Recovery Simulator</h3>
+                <p class="text-xs mp-muted">See how MindPatch learns evening screen spikes over 5 days and shifts nudges earlier.</p>
+              </div>
+              <button onclick="run5DayAdaptiveSim()" class="px-4 py-2.5 rounded-2xl bg-indigo-600 hover:bg-indigo-700 text-white font-extrabold text-xs transition shadow-sm">
+                🧠 Simulate Day 1 → Day 5 Learning
+              </button>
+            </div>
+            <div id="ai-adapt-banner" class="mb-4 p-3 rounded-2xl bg-violet-50 border border-violet-200 text-xs text-violet-900 font-semibold">
+              Current Model State: Baseline observation active. Click "Simulate Day 1 → Day 5 Learning" to watch AI adaptation!
+            </div>
+            <div class="h-64 relative">
+              <canvas id="chart-ai-adapt"></canvas>
+            </div>
+            <!-- MANDATORY GRAPH EXPLANATION BOX -->
+            <div class="mt-5 p-4 rounded-2xl mp-soft text-xs sm:text-sm">
+              <p class="font-extrabold text-violet-700 mb-1">What this graph represents:</p>
+              <p class="mp-muted leading-relaxed">
+                This line chart demonstrates MindPatch's <strong>5-day behavioral adaptation loop</strong>, tracking <strong>Evening Screen Fatigue (hrs)</strong> (amber line) alongside <strong>Mood Recovery Score (1–5)</strong> (emerald line) from Day 1 to Day 5. As the AI detects recurring evening screen spikes on Days 1–2, it automatically shifts detox nudges 30 minutes earlier on Days 3–5—resulting in lower screen fatigue and a steady upward climb in emotional recovery.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- SCREEN 5: GRATITUDE JOURNAL                                     -->
+        <!-- =============================================================== -->
+        <section id="screen-journal" class="screen-panel hidden space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Journal Editor -->
+            <div id="journal-editor-card" class="lg:col-span-5 rounded-3xl border border-violet-200 bg-violet-50/70 p-6 shadow-sm transition-colors duration-300">
+              <div class="flex items-center justify-between gap-2 mb-3">
+                <h3 class="text-lg font-extrabold">📓 Gratitude Journal</h3>
+                <button onclick="shuffleJournalPrompt()" class="px-3 py-1.5 rounded-xl bg-white hover:bg-violet-100 text-violet-800 border border-violet-200 text-xs font-bold transition">
+                  🎲 Shuffle Prompt
+                </button>
+              </div>
+              <p id="journal-prompt-text" class="text-xs sm:text-sm font-semibold text-violet-900 bg-white/80 p-3 rounded-2xl mb-4">
+                "What small moment today made you smile or feel genuinely calm?"
+              </p>
+
+              <!-- Card Color Tint Picker & Mood Tag -->
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-xs font-bold">Tint:</span>
+                  <button onclick="setJournalTint('lavender')" class="w-6 h-6 rounded-full bg-violet-200 border-2 border-violet-500" title="Lavender"></button>
+                  <button onclick="setJournalTint('mint')" class="w-6 h-6 rounded-full bg-emerald-200 border-2 border-emerald-400" title="Mint"></button>
+                  <button onclick="setJournalTint('sky')" class="w-6 h-6 rounded-full bg-sky-200 border-2 border-sky-400" title="Sky"></button>
+                  <button onclick="setJournalTint('peach')" class="w-6 h-6 rounded-full bg-orange-200 border-2 border-orange-400" title="Peach"></button>
+                </div>
+                <select id="journal-mood-tag" class="px-2.5 py-1 rounded-xl border text-xs font-bold bg-white text-slate-700">
+                  <option value="Grateful">🙏 Grateful</option>
+                  <option value="Peaceful">🌿 Peaceful</option>
+                  <option value="Proud">🌟 Proud</option>
+                  <option value="Hopeful">☀️ Hopeful</option>
+                </select>
+              </div>
+
+              <textarea id="journal-textarea" rows="5" placeholder="Write freely about your day..."
+                class="w-full p-3.5 rounded-2xl border border-slate-200 bg-white text-sm mb-4 focus:outline-none focus:ring-2 focus:ring-violet-400"></textarea>
+
+              <button onclick="saveJournalEntry()" class="w-full py-3 rounded-2xl bg-violet-600 hover:bg-violet-700 text-white font-extrabold text-sm transition shadow-sm">
+                ✨ Save Journal Entry (+15 XP)
+              </button>
+            </div>
+
+            <!-- Saved Entries + Search + Export -->
+            <div class="lg:col-span-7 mp-card rounded-3xl p-6 shadow-sm flex flex-col">
+              <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                <input id="journal-search" type="text" oninput="renderJournalEntries()" placeholder="🔍 Search entries or mood tags..."
+                  class="flex-1 min-w-[180px] px-3.5 py-2 rounded-xl border text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-violet-400" />
+                <button onclick="exportJournalTxt()" class="px-3.5 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs transition shrink-0">
+                  ⬇️ Export Journal (.txt)
+                </button>
+              </div>
+              <div id="journal-entries-list" class="space-y-3 max-h-[420px] overflow-y-auto pr-1"></div>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- SCREEN 6: HABIT TRACKER & REWARDS                               -->
+        <!-- =============================================================== -->
+        <section id="screen-habits" class="screen-panel hidden space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
+            <!-- Daily Habit Checklist + Add Custom Habit -->
+            <div class="lg:col-span-7 mp-card rounded-3xl p-6 shadow-sm space-y-5">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div>
+                  <h3 class="text-lg font-extrabold">🌱 Daily Wellness Habits</h3>
+                  <p class="text-xs mp-muted">Check off habits to grow streaks and unlock badges.</p>
+                </div>
+                <button onclick="simulateNextDayStreak()" class="px-3.5 py-2 rounded-xl bg-amber-500 hover:bg-amber-600 text-white font-bold text-xs transition shadow-sm">
+                  🔥 Simulate +1 Day Streak
+                </button>
+              </div>
+
+              <div id="habits-checklist" class="space-y-2.5"></div>
+
+              <!-- Add Custom Habit Form -->
+              <form onsubmit="addCustomHabit(event)" class="pt-4 border-t border-slate-200/70 space-y-2">
+                <p class="text-xs font-extrabold">➕ Add Custom Habit</p>
+                <div class="grid grid-cols-1 sm:grid-cols-12 gap-2">
+                  <input id="new-habit-name" type="text" required placeholder="e.g., Read 10 pages before sleep"
+                    class="sm:col-span-6 px-3 py-2 rounded-xl border text-xs sm:text-sm" />
+                  <select id="new-habit-cat" class="sm:col-span-3 px-2.5 py-2 rounded-xl border text-xs font-semibold">
+                    <option value="Detox">Detox</option>
+                    <option value="Mindfulness">Mindfulness</option>
+                    <option value="Health">Health</option>
+                  </select>
+                  <button type="submit" class="sm:col-span-3 py-2 px-3 rounded-xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-xs sm:text-sm transition">
+                    Add Habit
+                  </button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Unlockable Badges & Milestones -->
+            <div class="lg:col-span-5 mp-card rounded-3xl p-6 shadow-sm">
+              <h3 class="text-lg font-extrabold mb-1">🏅 Badges &amp; Milestones</h3>
+              <p class="text-xs mp-muted mb-4">Earn rewards through consistent mindful routines.</p>
+              <div id="badges-showcase" class="space-y-3"></div>
+            </div>
+          </div>
+
+          <!-- GRAPH 5: Weekly Habit Completion & Consistency Bar Chart -->
+          <div class="mp-card rounded-3xl p-6 shadow-sm">
+            <h3 class="text-base font-extrabold mb-3">📊 Weekly Habit Completion &amp; Consistency</h3>
+            <div class="h-64 relative">
+              <canvas id="chart-habits-bar"></canvas>
+            </div>
+            <!-- MANDATORY GRAPH EXPLANATION BOX -->
+            <div class="mt-5 p-4 rounded-2xl mp-soft text-xs sm:text-sm">
+              <p class="font-extrabold text-violet-700 mb-1">What this graph represents:</p>
+              <p class="mp-muted leading-relaxed">
+                This bar chart tracks the <strong>number of daily wellness habits completed</strong> each day from Monday through Sunday. Checking off habits or simulating a new streak day updates today's bar immediately. Consistent bars across the week reinforce positive habit loops (Cue → Routine → Reward) and unlock MindPatch's milestone badges.
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- =============================================================== -->
+        <!-- SCREEN 7: CALM TOOLKIT & UX LAB                                 -->
+        <!-- =============================================================== -->
+        <section id="screen-toolkit" class="screen-panel hidden space-y-6">
+          <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            <!-- 1. Guided 4-7-8 Breathing Visualizer -->
+            <div class="mp-card rounded-3xl p-6 shadow-sm flex flex-col items-center justify-between text-center">
+              <div>
+                <h3 class="text-base font-extrabold">🌬️ 4-7-8 Breathing Visualizer</h3>
+                <p class="text-xs mp-muted mt-1">Inhale 4s • Hold 7s • Exhale 8s</p>
+              </div>
+              <div class="my-8 flex items-center justify-center h-36">
+                <div id="breath-orb" class="breath-orb w-28 h-28 rounded-full bg-gradient-to-br from-violet-500 to-sky-400 text-white flex flex-col items-center justify-center shadow-lg">
+                  <span id="breath-phase" class="text-xs font-extrabold uppercase">Ready</span>
+                  <span id="breath-count" class="text-2xl font-extrabold">4-7-8</span>
+                </div>
+              </div>
+              <button id="btn-breath-toggle" onclick="toggleBreathingExercise()"
+                class="w-full py-2.5 rounded-2xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-xs sm:text-sm transition">
+                ▶ Start Breathing
+              </button>
+            </div>
+
+            <!-- 2. 20-20-20 Eye-Strain Timer -->
+            <div class="mp-card rounded-3xl p-6 shadow-sm flex flex-col items-center justify-between text-center">
+              <div>
+                <h3 class="text-base font-extrabold">👁️ 20-20-20 Eye-Strain Reset</h3>
+                <p class="text-xs mp-muted mt-1">Look at an object 20 feet away for 20 seconds.</p>
+              </div>
+              <div class="my-6 mp-soft rounded-3xl w-full py-7">
+                <div id="eye-timer-display" class="text-5xl font-extrabold text-sky-600">20s</div>
+                <p id="eye-timer-msg" class="text-xs mp-muted mt-2 font-semibold">Relax your eye muscles</p>
+              </div>
+              <button onclick="startEyeTimer()" class="w-full py-2.5 rounded-2xl bg-sky-600 hover:bg-sky-700 text-white font-bold text-xs sm:text-sm transition">
+                👀 Start 20s Eye Break
+              </button>
+            </div>
+
+            <!-- 3. Calm Ambient Soundscape Generator (Web Audio API) -->
+            <div class="mp-card rounded-3xl p-6 shadow-sm flex flex-col justify-between">
+              <div>
+                <h3 class="text-base font-extrabold">🎧 Calm Soundscape Generator</h3>
+                <p class="text-xs mp-muted mt-1">Synthesized via Web Audio API (works offline).</p>
+              </div>
+              <div class="my-4 space-y-3">
+                <select id="sound-type-select" onchange="if(audioRunning) startSoundscape()" class="w-full px-3 py-2 rounded-xl border text-xs font-bold">
+                  <option value="brown">🌧️ Soft Rain / Brown Noise</option>
+                  <option value="chime">🔔 Gentle Calm Chime Drone</option>
+                </select>
+                <div>
+                  <div class="flex justify-between text-xs font-bold mb-1">
+                    <span>Volume</span>
+                    <span id="sound-vol-label">35%</span>
+                  </div>
+                  <input id="sound-vol-slider" type="range" min="0" max="100" value="35" oninput="updateSoundVolume(this.value)" class="w-full accent-emerald-600" />
+                </div>
+              </div>
+              <button id="btn-sound-toggle" onclick="toggleSoundscape()"
+                class="w-full py-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-xs sm:text-sm transition">
+                ▶ Play Calm Sound
+              </button>
+            </div>
+          </div>
+
+          <!-- Usability Testing & Iteration Showcase (Before vs After UX Toggle) -->
+          <div class="mp-card rounded-3xl p-6 shadow-sm space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <h3 class="text-lg font-extrabold">🧪 Usability Testing &amp; UX Iteration Showcase</h3>
+                <p class="text-xs mp-muted">Peer testing feedback applied to improve MindPatch's calm-tech experience.</p>
+              </div>
+              <div class="flex bg-slate-100 p-1 rounded-xl">
+                <button id="ux-btn-before" onclick="setUXView('before')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 transition">Before (v1)</button>
+                <button id="ux-btn-after" onclick="setUXView('after')" class="px-3.5 py-1.5 rounded-lg text-xs font-bold bg-violet-600 text-white shadow-sm transition">After Iteration (v2)</button>
+              </div>
+            </div>
+
+            <div id="ux-iteration-cards" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+
+            <!-- Export Summary & Reset Demo Data -->
+            <div class="pt-4 border-t border-slate-200/70 flex flex-wrap gap-3 justify-end">
+              <button onclick="exportSummaryMarkdown()" class="px-4 py-2.5 rounded-2xl bg-violet-600 hover:bg-violet-700 text-white font-bold text-xs sm:text-sm transition shadow-sm">
+                📄 Export MindPatch Summary (.md)
+              </button>
+              <button onclick="resetDemoData()" class="px-4 py-2.5 rounded-2xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold text-xs sm:text-sm transition">
+                🔄 Reset Demo Data
+              </button>
+            </div>
+          </div>
+        </section>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- MOBILE BOTTOM NAVIGATION BAR -->
+  <nav class="lg:hidden fixed bottom-0 inset-x-0 z-40 mp-card border-t px-1 py-1.5 flex justify-around items-center shadow-lg">
+    <button onclick="switchScreen('home')" data-mnav="home" class="mnav-btn flex flex-col items-center px-2 py-1 rounded-xl text-[10px] font-bold text-violet-600">
+      <span class="text-base">🏠</span>Home
+    </button>
+    <button onclick="switchScreen('mood')" data-mnav="mood" class="mnav-btn flex flex-col items-center px-2 py-1 rounded-xl text-[10px] font-semibold mp-muted">
+      <span class="text-base">😊</span>Mood
+    </button>
+    <button onclick="switchScreen('screentime')" data-mnav="screentime" class="mnav-btn flex flex-col items-center px-2 py-1 rounded-xl text-[10px] font-semibold mp-muted">
+      <span class="text-base">📱</span>Screen
+    </button>
+    <button onclick="switchScreen('aiplanner')" data-mnav="aiplanner" class="mnav-btn flex flex-col items-center px-2 py-1 rounded-xl text-[10px] font-semibold mp-muted">
+      <span class="text-base">🤖</span>AI Plan
+    </button>
+    <button onclick="switchScreen('journal')" data-mnav="journal" class="mnav-btn flex flex-col items-center px-2 py-1 rounded-xl text-[10px] font-semibold mp-muted">
+      <span class="text-base">📓</span>Journal
+    </button>
+    <button onclick="switchScreen('habits')" data-mnav="habits" class="mnav-btn flex flex-col items-center px-2 py-1 rounded-xl text-[10px] font-semibold mp-muted">
+      <span class="text-base">🌱</span>Habits
+    </button>
+    <button onclick="switchScreen('toolkit')" data-mnav="toolkit" class="mnav-btn flex flex-col items-center px-2 py-1 rounded-xl text-[10px] font-semibold mp-muted">
+      <span class="text-base">🎧</span>Toolkit
+    </button>
+  </nav>
+
+  <!-- =================================================================== -->
+  <!-- JAVASCRIPT APPLICATION LOGIC                                        -->
+  <!-- =================================================================== -->
+  <script>
+    const STORAGE_KEY = 'mindpatch_app_state_v1';
+
+    // Default rich pre-populated state
+    function getDefaultState() {
+      return {
+        theme: 'lavender',
+        largeText: false,
+        xp: 240,
+        streak: 5,
+        detoxMinutes: 35,
+        currentMood: 4,
+        screenGoal: 5.0,
+        screenCategories: { social: 1.5, study: 1.5, ent: 1.0, gaming: 0.5 },
+        weeklyScreen: [5.5, 6.2, 4.8, 7.0, 5.1, 4.2, 4.5],
+        weeklyMood: [3.2, 2.5, 3.8, 2.1, 3.6, 4.4, 4.0],
+        weeklyHabits: [3, 4, 3, 5, 4, 4, 3],
+        aiAdaptation: {
+          simulated: false,
+          fatigue: [6.4, 6.1, 5.8, 5.5, 5.2],
+          recovery: [2.4, 2.6, 2.9, 3.1, 3.3]
+        },
+        blockers: [
+          { id: 'ig', name: 'Instagram', icon: '📸', blocked: true, mins: 25 },
+          { id: 'yt', name: 'YouTube Shorts', icon: '▶️', blocked: true, mins: 20 },
+          { id: 'reels', name: 'Reels & Feeds', icon: '🎞️', blocked: false, mins: 20 },
+          { id: 'discord', name: 'Discord', icon: '💬', blocked: false, mins: 15 }
+        ],
+        moodHistory: [
+          { id: 1, mood: 4, energy: 7, tags: ['Good Sleep'], note: 'Started the morning without checking social media.', time: 'Today, 09:15 AM' },
+          { id: 2, mood: 2, energy: 4, tags: ['Late-Night Scroll', 'Exam Prep'], note: 'Felt drained after 2 hours of late-night studying + scrolling.', time: 'Yesterday, 11:10 PM' },
+          { id: 3, mood: 5, energy: 8, tags: ['Outdoors'], note: '20-minute evening walk cleared my head completely!', time: 'Yesterday, 06:00 PM' }
+        ],
+        journalEntries: [
+          { id: 101, text: 'Grateful for a quiet 15-minute tea break on the balcony without my phone.', mood: 'Peaceful', tint: 'lavender', pinned: true, date: 'Today' },
+          { id: 102, text: 'Finished my AI assignment wireframe ahead of schedule and felt really proud.', mood: 'Proud', tint: 'mint', pinned: false, date: 'Yesterday' }
+        ],
+        habits: [
+          { id: 'h1', name: 'No phone 30 mins before bed', category: 'Detox', done: true },
+          { id: 'h2', name: 'Drink 2L of water', category: 'Health', done: true },
+          { id: 'h3', name: '15-min outdoor tech-free walk', category: 'Mindfulness', done: true },
+          { id: 'h4', name: 'Screen-free lunch or dinner', category: 'Detox', done: false },
+          { id: 'h5', name: '5-min evening gratitude log', category: 'Mindfulness', done: false }
+        ],
+        bookmarkedTips: []
+      };
+    }
+
+    let state = loadState();
+    let selectedMoodTags = [];
+    let currentJournalTint = 'lavender';
+    let currentTipIdx = 0;
+
+    // Chart instances
+    let chartRadar, chartMoodScreen, chartScreenDoughnut, chartAIAdapt, chartHabitsBar;
+
+    // Static Wellness Tips, Prompts, Nudges
+    const WELLNESS_TIPS = [
+      { title: 'Grayscale Mode Before Bed', body: 'Turning your phone display to grayscale after 9 PM reduces dopamine-driven scrolling and helps your brain wind down naturally.' },
+      { title: 'Charge Outside Arm’s Reach', body: 'Placing your phone across the room at night eliminates midnight doomscrolling and improves morning alertness.' },
+      { title: 'The 5-Minute Rule', body: 'When academic stress peaks, step away from screens for just 5 minutes of stretching or deep breathing to reset cortisol.' },
+      { title: 'Batch Your Notifications', body: 'Turn off non-human notifications and check messages in 3 scheduled windows instead of reacting to every ping.' }
+    ];
+
+    const JOURNAL_PROMPTS = [
+      'What small moment today made you smile or feel genuinely calm?',
+      'Name one thing you appreciated about stepping away from screens today.',
+      'Who supported or inspired you recently, and why are you grateful for them?',
+      'What is one academic or personal challenge you handled with patience this week?',
+      'Describe a peaceful sound, sight, or feeling you noticed today.',
+      'What habit is helping you feel more balanced right now?',
+      'Write a kind note to your future self for tomorrow morning.',
+      'What is something simple in your environment that brings you comfort?'
+    ];
+
+    const AI_NUDGES = [
+      { title: 'Take a Tech-Free Walk 🌳', desc: 'Your focus dips after 90 mins of screen work. A 10-minute walk restores attention.' },
+      { title: '5-Minute Breathing Break 🌬️', desc: 'Try two rounds of 4-7-8 breathing in the Calm Toolkit to release shoulder tension.' },
+      { title: 'Hydration & Eye Reset 💧', desc: 'Look 20 feet away for 20 seconds and drink a full glass of water.' },
+      { title: 'Gentle Evening Wind-Down 🌙', desc: 'Consider enabling Instagram & Reels blockers for the next hour to protect your sleep.' }
+    ];
+
+    const MOOD_META = {
+      1: { emoji: '😫', label: 'Overwhelmed', bg: 'bg-rose-50/80 border-rose-200' },
+      2: { emoji: '😴', label: 'Drained', bg: 'bg-amber-50/80 border-amber-200' },
+      3: { emoji: '😐', label: 'Neutral', bg: 'bg-slate-50 border-slate-200' },
+      4: { emoji: '😌', label: 'Calm & Balanced', bg: 'bg-sky-50/80 border-sky-200' },
+      5: { emoji: '😄', label: 'Calm & Energized', bg: 'bg-emerald-50/80 border-emerald-200' }
+    };
+
+    // ===================================================================
+    // PERSISTENCE & TOAST SYSTEM
+    // ===================================================================
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) return { ...getDefaultState(), ...JSON.parse(raw) };
+      } catch (e) { console.warn('Could not load state', e); }
+      return getDefaultState();
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) { console.warn('Could not save state', e); }
+    }
+
+    function showToast(message, type = 'violet') {
+      const container = document.getElementById('toast-container');
+      const colors = {
+        violet: 'bg-violet-700 text-white',
+        emerald: 'bg-emerald-600 text-white',
+        sky: 'bg-sky-600 text-white',
+        amber: 'bg-amber-600 text-white'
+      };
+      const el = document.createElement('div');
+      el.className = `pointer-events-auto px-4 py-3 rounded-2xl shadow-lg text-xs sm:text-sm font-bold flex items-center justify-between gap-2 transition-all duration-300 ${colors[type] || colors.violet}`;
+      el.innerHTML = `<span>${message}</span>`;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        el.style.transform = 'translateY(8px)';
+        setTimeout(() => el.remove(), 300);
+      }, 3200);
+    }
+
+    // ===================================================================
+    // NAVIGATION, THEME & ACCESSIBILITY
+    // ===================================================================
+    const SCREEN_TITLES = {
+      home: 'Home Dashboard',
+      mood: 'Mood Logger',
+      screentime: 'Screen-Time Dashboard',
+      aiplanner: 'AI Detox Planner & Adaptive Engine',
+      journal: 'Gratitude Journal',
+      habits: 'Habit Tracker & Rewards',
+      toolkit: 'Calm Toolkit & UX Lab'
+    };
+
+    function switchScreen(screenId) {
+      document.querySelectorAll('.screen-panel').forEach(p => p.classList.add('hidden'));
+      const target = document.getElementById(`screen-${screenId}`);
+      if (target) target.classList.remove('hidden');
+
+      document.getElementById('header-screen-title').textContent = SCREEN_TITLES[screenId] || 'MindPatch';
+
+      // Desktop nav styles
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        const active = btn.dataset.nav === screenId;
+        btn.className = active
+          ? 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-bold transition text-left bg-violet-600 text-white shadow-sm'
+          : 'nav-btn w-full flex items-center gap-3 px-3.5 py-2.5 rounded-2xl text-sm font-semibold transition text-left hover:bg-violet-50/70';
+      });
+
+      // Mobile nav styles
+      document.querySelectorAll('.mnav-btn').forEach(btn => {
+        const active = btn.dataset.mnav === screenId;
+        btn.className = active
+          ? 'mnav-btn flex flex-col items-center px-2 py-1 rounded-xl text-[10px] font-bold text-violet-600'
+          : 'mnav-btn flex flex-col items-center px-2 py-1 rounded-xl text-[10px] font-semibold mp-muted';
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function applyTheme(themeName) {
+      state.theme = themeName;
+      document.body.classList.remove('theme-lavender', 'theme-sky', 'theme-sage', 'theme-night');
+      document.body.classList.add(`theme-${themeName}`);
+      document.getElementById('theme-switcher').value = themeName;
+      saveState();
+      showToast(`Theme switched to ${themeName.charAt(0).toUpperCase() + themeName.slice(1)}`, 'violet');
+    }
+
+    function toggleLargeText() {
+      state.largeText = !state.largeText;
+      document.body.classList.toggle('large-text', state.largeText);
+      const btn = document.getElementById('btn-large-text');
+      btn.classList.toggle('bg-violet-600', state.largeText);
+      btn.classList.toggle('text-white', state.largeText);
+      saveState();
+      showToast(state.largeText ? 'Accessible Large Text: ON' : 'Accessible Large Text: OFF', 'sky');
+    }
+
+    // ===================================================================
+    // CORE METRICS & DASHBOARD SYNC
+    // ===================================================================
+    function getTotalScreenTime() {
+      const c = state.screenCategories;
+      return +(c.social + c.study + c.ent + c.gaming).toFixed(1);
+    }
+
+    function computeWellnessScore() {
+      const moodPts = (state.currentMood / 5) * 30;
+      const totalST = getTotalScreenTime();
+      const screenPts = Math.max(0, 25 - Math.max(0, totalST - state.screenGoal) * 6);
+      const doneHabits = state.habits.filter(h => h.done).length;
+      const habitPts = state.habits.length ? (doneHabits / state.habits.length) * 25 : 15;
+      const detoxPts = Math.min(20, (state.detoxMinutes / 40) * 20);
+      return Math.min(100, Math.round(moodPts + screenPts + habitPts + detoxPts));
+    }
+
+    function updateAllKPIs() {
+      const score = computeWellnessScore();
+      const totalST = getTotalScreenTime();
+      const meta = MOOD_META[state.currentMood] || MOOD_META[4];
+
+      document.getElementById('hdr-wellness-score').textContent = score;
+      document.getElementById('home-score-num').textContent = score;
+      document.getElementById('hdr-streak').textContent = state.streak + 'd';
+      document.getElementById('kpi-streak').textContent = state.streak + ' 🔥';
+      document.getElementById('kpi-mood').textContent = `${meta.emoji} ${state.currentMood}/5`;
+      document.getElementById('kpi-mood-label').textContent = meta.label;
+      document.getElementById('kpi-screen').textContent = totalST + 'h';
+      document.getElementById('kpi-screen-status').textContent = totalST <= state.screenGoal ? `Under ${state.screenGoal}h goal` : `Over ${state.screenGoal}h goal`;
+      document.getElementById('kpi-detox').textContent = state.detoxMinutes + 'm';
+
+      // Ring SVG offset (circumference = 264)
+      const offset = 264 - (264 * score) / 100;
+      document.getElementById('wellness-ring-circle').style.strokeDashoffset = offset;
+
+      // Sidebar XP
+      document.getElementById('sidebar-xp').textContent = state.xp + ' XP';
+      document.getElementById('sidebar-xp-bar').style.width = Math.min(100, (state.xp % 500) / 5) + '%';
+
+      updateCharts();
+      renderBadges();
+      saveState();
+    }
+
+    // ===================================================================
+    // SCREEN 1: HOME ACTIONS
+    // ===================================================================
+    function quickMoodCheckin(val) {
+      state.currentMood = val;
+      state.weeklyMood[6] = val;
+      state.xp += 10;
+      state.moodHistory.unshift({
+        id: Date.now(),
+        mood: val,
+        energy: val * 2,
+        tags: ['Quick Check-In'],
+        note: 'Logged via 1-click dashboard strip.',
+        time: 'Just now'
+      });
+      document.getElementById('ai-in-mood').value = val;
+      renderMoodHistory();
+      generateAIDetoxPlan();
+      updateAllKPIs();
+      showToast(`Quick Mood Logged: ${MOOD_META[val].emoji} ${MOOD_META[val].label} (+10 XP)`, 'emerald');
+    }
+
+    function triggerContextualNudge() {
+      const nudge = AI_NUDGES[Math.floor(Math.random() * AI_NUDGES.length)];
+      document.getElementById('home-nudge-title').textContent = nudge.title;
+      document.getElementById('home-nudge-desc').textContent = nudge.desc;
+      document.getElementById('nudge-status-tag').textContent = 'Just Updated';
+      showToast(`🤖 AI Nudge: ${nudge.title}`, 'violet');
+    }
+
+    function snoozeNudge() {
+      document.getElementById('nudge-status-tag').textContent = 'Snoozed 30m 💤';
+      showToast('Nudge gently snoozed for 30 minutes.', 'sky');
+    }
+
+    function startQuickBreakFromHome() {
+      switchScreen('aiplanner');
+      setDetoxTimer(5);
+      startDetoxTimer();
+      showToast('5-Minute Detox Break started! Put your screen aside.', 'emerald');
+    }
+
+    function nextWellnessTip() {
+      currentTipIdx = (currentTipIdx + 1) % WELLNESS_TIPS.length;
+      const tip = WELLNESS_TIPS[currentTipIdx];
+      document.getElementById('tip-title').textContent = tip.title;
+      document.getElementById('tip-body').textContent = tip.body;
+    }
+
+    function bookmarkCurrentTip() {
+      const tip = WELLNESS_TIPS[currentTipIdx];
+      if (!state.bookmarkedTips.includes(tip.title)) {
+        state.bookmarkedTips.push(tip.title);
+        saveState();
+        showToast('🔖 Tip bookmarked to your wellness library!', 'emerald');
+      } else {
+        showToast('Already in your bookmarks.', 'sky');
+      }
+      document.getElementById('bookmarked-count').textContent = `${state.bookmarkedTips.length} bookmarked`;
+    }
+
+    // ===================================================================
+    // SCREEN 2: MOOD LOGGER
+    // ===================================================================
+    function updateMoodPreview(val) {
+      val = Number(val);
+      const meta = MOOD_META[val];
+      document.getElementById('mood-big-emoji').textContent = meta.emoji;
+      document.getElementById('mood-big-label').textContent = `${val} — ${meta.label}`;
+      const card = document.getElementById('mood-input-card');
+      card.className = `lg:col-span-6 rounded-3xl border p-6 shadow-sm transition-colors duration-300 ${meta.bg}`;
+    }
+
+    function toggleMoodTag(btn, tag) {
+      if (selectedMoodTags.includes(tag)) {
+        selectedMoodTags = selectedMoodTags.filter(t => t !== tag);
+        btn.classList.remove('bg-violet-600', 'text-white', 'border-violet-600');
+        btn.classList.add('bg-white', 'text-slate-700');
+      } else {
+        selectedMoodTags.push(tag);
+        btn.classList.add('bg-violet-600', 'text-white', 'border-violet-600');
+        btn.classList.remove('bg-white', 'text-slate-700');
+      }
+    }
+
+    function logMoodEntry() {
+      const mood = Number(document.getElementById('mood-slider').value);
+      const energy = Number(document.getElementById('energy-slider').value);
+      const note = document.getElementById('mood-note-input').value.trim() || 'No note added.';
+
+      state.currentMood = mood;
+      state.weeklyMood[6] = mood;
+      state.xp += 15;
+      state.moodHistory.unshift({
+        id: Date.now(),
+        mood,
+        energy,
+        tags: selectedMoodTags.length ? [...selectedMoodTags] : ['General'],
+        note,
+        time: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+      });
+
+      document.getElementById('mood-note-input').value = '';
+      document.getElementById('ai-in-mood').value = mood;
+      renderMoodHistory();
+      generateAIDetoxPlan();
+      updateAllKPIs();
+      showToast(`Mood logged (${MOOD_META[mood].emoji} ${mood}/5) • All charts updated!`, 'emerald');
+    }
+
+    function deleteMoodEntry(id) {
+      state.moodHistory = state.moodHistory.filter(e => e.id !== id);
+      saveState();
+      renderMoodHistory();
+      showToast('Mood entry removed.', 'amber');
+    }
+
+    function renderMoodHistory() {
+      const filter = document.getElementById('mood-history-filter').value;
+      const list = document.getElementById('mood-history-list');
+      const items = filter === 'all' ? state.moodHistory : state.moodHistory.filter(e => String(e.mood) === filter);
+
+      if (!items.length) {
+        list.innerHTML = `<p class="text-xs mp-muted italic py-6 text-center">No mood entries match this filter.</p>`;
+        return;
+      }
+
+      list.innerHTML = items.map(e => {
+        const meta = MOOD_META[e.mood] || MOOD_META[3];
+        return `
+          <div class="mp-soft rounded-2xl p-3.5 flex items-start justify-between gap-3">
+            <div class="space-y-1">
+              <div class="flex items-center gap-2 flex-wrap">
+                <span class="text-lg">${meta.emoji}</span>
+                <span class="text-xs font-extrabold">${meta.label} (${e.mood}/5)</span>
+                <span class="text-[11px] mp-muted">⚡ Energy ${e.energy}/10 • ${e.time}</span>
+              </div>
+              <p class="text-xs mp-muted">${e.note}</p>
+              <div class="flex flex-wrap gap-1 pt-0.5">
+                ${e.tags.map(t => `<span class="px-2 py-0.5 rounded-md bg-violet-100 text-violet-800 text-[10px] font-bold">${t}</span>`).join('')}
+              </div>
+            </div>
+            <button onclick="deleteMoodEntry(${e.id})" class="text-xs text-rose-500 hover:text-rose-700 font-bold px-2 py-1 rounded-lg hover:bg-rose-50" title="Delete">✕</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    // ===================================================================
+    // SCREEN 3: SCREEN-TIME INPUT & APP BLOCKER
+    // ===================================================================
+    function syncScreenInput(cat, val) {
+      const num = Math.max(0, Math.min(10, parseFloat(val) || 0));
+      state.screenCategories[cat] = num;
+      document.getElementById(`st-num-${cat}`).value = num;
+      document.getElementById(`st-range-${cat}`).value = Math.min(8, num);
+      updateScreenLimitBadge();
+      updateCharts();
+    }
+
+    function updateScreenGoal(val) {
+      state.screenGoal = parseFloat(val);
+      document.getElementById('st-goal-label').textContent = state.screenGoal.toFixed(1) + ' hrs';
+      updateScreenLimitBadge();
+      updateAllKPIs();
+    }
+
+    function updateScreenLimitBadge() {
+      const total = getTotalScreenTime();
+      const badge = document.getElementById('st-limit-badge');
+      if (total <= state.screenGoal) {
+        badge.className = 'px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold';
+        badge.textContent = `✅ Within Goal (${total}h / ${state.screenGoal}h)`;
+      } else {
+        badge.className = 'px-2.5 py-1 rounded-full bg-rose-100 text-rose-800 text-xs font-extrabold';
+        badge.textContent = `⚠️ Over Limit (${total}h / ${state.screenGoal}h)`;
+      }
+    }
+
+    function syncSimulatedPhoneData() {
+      const btn = document.getElementById('btn-sync-phone');
+      btn.textContent = '⏳ Syncing Phone...';
+      setTimeout(() => {
+        const sample = {
+          social: +(1 + Math.random() * 2.5).toFixed(1),
+          study: +(1.5 + Math.random() * 2).toFixed(1),
+          ent: +(0.5 + Math.random() * 1.5).toFixed(1),
+          gaming: +(Math.random() * 1.5).toFixed(1)
+        };
+        Object.keys(sample).forEach(k => syncScreenInput(k, sample[k]));
+        btn.textContent = '🔄 Sync Simulated Phone Data';
+        showToast('📱 Simulated phone screen-time synced!', 'sky');
+      }, 650);
+    }
+
+    function logTodayScreenTime() {
+      const total = getTotalScreenTime();
+      state.weeklyScreen[6] = total;
+      state.xp += 15;
+      document.getElementById('ai-in-screen').value = total;
+      generateAIDetoxPlan();
+      updateAllKPIs();
+      showToast(`Today's screen time (${total}h) logged! (+15 XP)`, 'emerald');
+    }
+
+    function renderAppBlockers() {
+      const list = document.getElementById('app-blocker-list');
+      list.innerHTML = state.blockers.map(b => `
+        <div class="mp-soft rounded-2xl p-3 flex items-center justify-between">
+          <div class="flex items-center gap-2.5">
+            <span class="text-xl">${b.icon}</span>
+            <div>
+              <div class="text-xs font-extrabold">${b.name}</div>
+              <div class="text-[11px] mp-muted">Saves ~${b.mins} mins/day</div>
+            </div>
+          </div>
+          <button onclick="toggleBlocker('${b.id}')" class="px-3 py-1.5 rounded-xl text-xs font-bold transition ${b.blocked ? 'bg-emerald-600 text-white' : 'bg-slate-200 text-slate-700'}">
+            ${b.blocked ? '🛡️ Blocked' : 'Allow'}
+          </button>
+        </div>
+      `).join('');
+
+      const saved = state.blockers.filter(b => b.blocked).reduce((s, b) => s + b.mins, 0);
+      document.getElementById('blocked-time-saved').textContent = `${saved} mins / day`;
+    }
+
+    function toggleBlocker(id) {
+      const item = state.blockers.find(b => b.id === id);
+      if (item) {
+        item.blocked = !item.blocked;
+        saveState();
+        renderAppBlockers();
+        showToast(`${item.name} ${item.blocked ? 'blocked in Focus Mode 🛡️' : 'unblocked'}`, 'violet');
+      }
+    }
+
+    // ===================================================================
+    // SCREEN 4: AI DETOX PLANNER, FLOWCHART & DETOX TIMER
+    // ===================================================================
+    function generateAIDetoxPlan(notify = false) {
+      const mood = Number(document.getElementById('ai-in-mood').value);
+      const screen = parseFloat(document.getElementById('ai-in-screen').value) || 0;
+      const time = document.getElementById('ai-in-time').value;
+      const routine = document.getElementById('ai-in-routine').value;
+
+      document.getElementById('flow-input-summary').textContent = `Mood: ${mood}/5 • Screen: ${screen}h • ${time} (${routine})`;
+
+      // Reset flowchart rule highlights
+      ['flow-rule-high', 'flow-rule-night', 'flow-rule-balanced'].forEach(id => {
+        document.getElementById(id).classList.remove('flow-node-active');
+      });
+
+      let steps = [];
+      let ruleName = '';
+      let outputText = '';
+
+      if (mood < 3 && screen > 2) {
+        document.getElementById('flow-rule-high').classList.add('flow-node-active');
+        ruleName = 'Rule A: High Fatigue Intervention';
+        outputText = '20-Min Tech-Free Walk + Deep Reset';
+        steps = [
+          '🚶 <strong>Step 1 (20 mins):</strong> Leave your phone on silent and take an outdoor tech-free walk.',
+          '🌬️ <strong>Step 2 (5 mins):</strong> Complete 3 cycles of 4-7-8 breathing in the Calm Toolkit.',
+          `📚 <strong>Step 3 (${routine}):</strong> Switch to paper notes for your next 30-minute study block.`
+        ];
+      } else if ((time === 'Late Night' || time === 'Evening') && screen > 4) {
+        document.getElementById('flow-rule-night').classList.add('flow-node-active');
+        ruleName = 'Rule B: Evening Blue-Light Detox';
+        outputText = 'Grayscale Mode + 15-Min Wind-Down';
+        steps = [
+          '🌙 <strong>Step 1 (Now):</strong> Enable Grayscale & Focus Mode blockers for Social Media.',
+          '📓 <strong>Step 2 (5 mins):</strong> Write one positive reflection in your Gratitude Journal.',
+          '🛌 <strong>Step 3 (30 mins before bed):</strong> Charge phone away from your bed.'
+        ];
+      } else {
+        document.getElementById('flow-rule-balanced').classList.add('flow-node-active');
+        ruleName = 'Rule C: Preventive Mindful Maintenance';
+        outputText = '5-Min Breathing + 20-20-20 Eye Care';
+        steps = [
+          '👁️ <strong>Step 1 (20 sec):</strong> Run the 20-20-20 eye-strain timer to keep vision fresh.',
+          '⏱️ <strong>Step 2 (5 mins):</strong> Take a short screen-free hydration & stretch pause.',
+          `✨ <strong>Step 3 (${routine}):</strong> Maintain your steady pace—you are in a healthy zone!`
+        ];
+      }
+
+      document.getElementById('ai-rule-badge').textContent = ruleName;
+      document.getElementById('flow-output-summary').textContent = outputText;
+      document.getElementById('ai-plan-steps').innerHTML = steps.map(s => `<li class="p-2 rounded-xl bg-white/70">${s}</li>`).join('');
+
+      if (notify) showToast(`🤖 AI Plan Generated: ${outputText}`, 'violet');
+    }
+
+    function run5DayAdaptiveSim() {
+      state.aiAdaptation.simulated = true;
+      state.aiAdaptation.fatigue = [6.8, 6.2, 4.9, 3.8, 3.1];
+      state.aiAdaptation.recovery = [2.2, 2.7, 3.5, 4.1, 4.6];
+      document.getElementById('ai-adapt-banner').textContent =
+        '✅ Adaptation Complete: MindPatch detected evening screen spikes on Days 1–2, shifted nudges 30 mins earlier on Days 3–5, cutting fatigue by 54% and boosting mood recovery to 4.6/5!';
+      saveState();
+      updateCharts();
+      showToast('🧠 5-Day AI Behavioral Adaptation simulated!', 'emerald');
+    }
+
+    // Detox Countdown Timer
+    let detoxSeconds = 300;
+    let detoxInterval = null;
+    let detoxInitial = 300;
+
+    function setDetoxTimer(mins) {
+      pauseDetoxTimer();
+      detoxSeconds = mins * 60;
+      detoxInitial = detoxSeconds;
+      updateDetoxDisplay();
+      document.getElementById('detox-timer-status').textContent = `${mins}-minute mindful break selected`;
+    }
+
+    function updateDetoxDisplay() {
+      const m = String(Math.floor(detoxSeconds / 60)).padStart(2, '0');
+      const s = String(detoxSeconds % 60).padStart(2, '0');
+      document.getElementById('detox-timer-display').textContent = `${m}:${s}`;
+    }
+
+    function startDetoxTimer() {
+      if (detoxInterval) return;
+      document.getElementById('detox-timer-status').textContent = 'Detox in progress... Breathe & unplug 🌿';
+      detoxInterval = setInterval(() => {
+        if (detoxSeconds > 0) {
+          detoxSeconds--;
+          updateDetoxDisplay();
+        } else {
+          pauseDetoxTimer();
+          const earnedMins = Math.round(detoxInitial / 60);
+          state.detoxMinutes += earnedMins;
+          state.xp += 25;
+          updateAllKPIs();
+          document.getElementById('detox-timer-status').textContent = '🎉 Break Complete! +25 XP awarded';
+          showToast('🎉 Detox Break Completed! +25 XP earned!', 'emerald');
+        }
+      }, 1000);
+    }
+
+    function pauseDetoxTimer() {
+      clearInterval(detoxInterval);
+      detoxInterval = null;
+    }
+
+    function resetDetoxTimer() {
+      pauseDetoxTimer();
+      detoxSeconds = detoxInitial;
+      updateDetoxDisplay();
+      document.getElementById('detox-timer-status').textContent = 'Timer reset';
+    }
+
+    // ===================================================================
+    // SCREEN 5: GRATITUDE JOURNAL
+    // ===================================================================
+    function shuffleJournalPrompt() {
+      const p = JOURNAL_PROMPTS[Math.floor(Math.random() * JOURNAL_PROMPTS.length)];
+      document.getElementById('journal-prompt-text').textContent = `"${p}"`;
+    }
+
+    function setJournalTint(tint) {
+      currentJournalTint = tint;
+      const map = {
+        lavender: 'bg-violet-50/70 border-violet-200',
+        mint: 'bg-emerald-50/70 border-emerald-200',
+        sky: 'bg-sky-50/70 border-sky-200',
+        peach: 'bg-orange-50/70 border-orange-200'
+      };
+      document.getElementById('journal-editor-card').className = `lg:col-span-5 rounded-3xl border p-6 shadow-sm transition-colors duration-300 ${map[tint]}`;
+    }
+
+    function saveJournalEntry() {
+      const text = document.getElementById('journal-textarea').value.trim();
+      if (!text) {
+        showToast('Please write a few words before saving.', 'amber');
+        return;
+      }
+      const mood = document.getElementById('journal-mood-tag').value;
+      state.journalEntries.unshift({
+        id: Date.now(),
+        text,
+        mood,
+        tint: currentJournalTint,
+        pinned: false,
+        date: new Date().toLocaleDateString([], { month: 'short', day: 'numeric' })
+      });
+      state.xp += 15;
+      document.getElementById('journal-textarea').value = '';
+      renderJournalEntries();
+      updateAllKPIs();
+      showToast('📓 Gratitude entry saved! (+15 XP)', 'emerald');
+    }
+
+    function togglePinJournal(id) {
+      const e = state.journalEntries.find(x => x.id === id);
+      if (e) {
+        e.pinned = !e.pinned;
+        saveState();
+        renderJournalEntries();
+      }
+    }
+
+    function deleteJournalEntry(id) {
+      state.journalEntries = state.journalEntries.filter(x => x.id !== id);
+      saveState();
+      renderJournalEntries();
+      showToast('Journal entry deleted.', 'amber');
+    }
+
+    function renderJournalEntries() {
+      const q = document.getElementById('journal-search').value.toLowerCase();
+      const tintBg = {
+        lavender: 'bg-violet-50 border-violet-200 text-violet-950',
+        mint: 'bg-emerald-50 border-emerald-200 text-emerald-950',
+        sky: 'bg-sky-50 border-sky-200 text-sky-950',
+        peach: 'bg-orange-50 border-orange-200 text-orange-950'
+      };
+      const sorted = [...state.journalEntries]
+        .filter(e => e.text.toLowerCase().includes(q) || e.mood.toLowerCase().includes(q))
+        .sort((a, b) => Number(b.pinned) - Number(a.pinned));
+
+      const list = document.getElementById('journal-entries-list');
+      if (!sorted.length) {
+        list.innerHTML = `<p class="text-xs mp-muted italic text-center py-8">No journal entries found.</p>`;
+        return;
+      }
+      list.innerHTML = sorted.map(e => `
+        <div class="rounded-2xl border p-4 ${tintBg[e.tint] || tintBg.lavender}">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <span class="text-xs font-extrabold">${e.mood} • ${e.date}</span>
+            <div class="flex items-center gap-1.5">
+              <button onclick="togglePinJournal(${e.id})" class="text-xs px-2 py-0.5 rounded-lg bg-white/70 font-bold" title="Pin">${e.pinned ? '📌 Pinned' : '📍 Pin'}</button>
+              <button onclick="deleteJournalEntry(${e.id})" class="text-xs px-2 py-0.5 rounded-lg bg-white/70 text-rose-600 font-bold" title="Delete">✕</button>
+            </div>
+          </div>
+          <p class="text-xs sm:text-sm leading-relaxed">${e.text}</p>
+        </div>
+      `).join('');
+    }
+
+    function exportJournalTxt() {
+      const content = state.journalEntries.map(e => `[${e.date}] (${e.mood})\n${e.text}\n`).join('\n---\n\n');
+      downloadFile('MindPatch_Gratitude_Journal.txt', content || 'No entries yet.');
+      showToast('⬇️ Journal exported as .txt!', 'emerald');
+    }
+
+    // ===================================================================
+    // SCREEN 6: HABIT TRACKER & REWARDS
+    // ===================================================================
+    function renderHabits() {
+      const container = document.getElementById('habits-checklist');
+      container.innerHTML = state.habits.map(h => `
+        <div class="mp-soft rounded-2xl p-3.5 flex items-center justify-between gap-3">
+          <label class="flex items-center gap-3 cursor-pointer flex-1">
+            <input type="checkbox" ${h.done ? 'checked' : ''} onchange="toggleHabit('${h.id}')"
+              class="w-5 h-5 rounded-md accent-violet-600 cursor-pointer" />
+            <div>
+              <div class="text-xs sm:text-sm font-bold ${h.done ? 'line-through opacity-60' : ''}">${h.name}</div>
+              <span class="text-[10px] px-2 py-0.5 rounded-md bg-violet-100 text-violet-800 font-bold">${h.category}</span>
+            </div>
+          </label>
+          <button onclick="deleteHabit('${h.id}')" class="text-xs text-rose-500 hover:bg-rose-50 px-2 py-1 rounded-lg font-bold">✕</button>
+        </div>
+      `).join('');
+    }
+
+    function toggleHabit(id) {
+      const h = state.habits.find(x => x.id === id);
+      if (h) {
+        h.done = !h.done;
+        state.xp += h.done ? 15 : -10;
+        state.weeklyHabits[6] = state.habits.filter(x => x.done).length;
+        renderHabits();
+        updateAllKPIs();
+        if (h.done) showToast(`✅ Habit completed: ${h.name} (+15 XP)`, 'emerald');
+      }
+    }
+
+    function deleteHabit(id) {
+      state.habits = state.habits.filter(x => x.id !== id);
+      state.weeklyHabits[6] = state.habits.filter(x => x.done).length;
+      renderHabits();
+      updateAllKPIs();
+    }
+
+    function addCustomHabit(e) {
+      e.preventDefault();
+      const name = document.getElementById('new-habit-name').value.trim();
+      const category = document.getElementById('new-habit-cat').value;
+      if (!name) return;
+      state.habits.push({ id: 'h' + Date.now(), name, category, done: false });
+      document.getElementById('new-habit-name').value = '';
+      renderHabits();
+      updateAllKPIs();
+      showToast(`🌱 Custom habit "${name}" added!`, 'violet');
+    }
+
+    function simulateNextDayStreak() {
+      state.streak += 1;
+      state.xp += 30;
+      state.weeklyHabits.shift();
+      state.weeklyHabits.push(Math.min(state.habits.length, Math.max(3, state.habits.filter(h => h.done).length + 1)));
+      updateAllKPIs();
+      showToast(`🔥 Streak increased to ${state.streak} days! (+30 XP)`, 'amber');
+    }
+
+    function renderBadges() {
+      const badges = [
+        { name: 'Digital Minimalist', icon: '📵', prog: Math.min(100, Math.round((state.screenGoal / Math.max(1, getTotalScreenTime())) * 100)), desc: 'Stay under daily screen-time goal' },
+        { name: '7-Day Zen Streak', icon: '🔥', prog: Math.min(100, Math.round((state.streak / 7) * 100)), desc: `${state.streak}/7 consecutive days` },
+        { name: 'Gratitude Guru', icon: '📓', prog: Math.min(100, Math.round((state.journalEntries.length / 5) * 100)), desc: `${state.journalEntries.length}/5 journal reflections` },
+        { name: 'AI Detox Pro', icon: '🤖', prog: Math.min(100, Math.round((state.detoxMinutes / 60) * 100)), desc: `${state.detoxMinutes}/60 detox mins` }
+      ];
+      document.getElementById('badges-showcase').innerHTML = badges.map(b => `
+        <div class="mp-soft rounded-2xl p-3.5 space-y-1.5">
+          <div class="flex items-center justify-between text-xs font-extrabold">
+            <span>${b.icon} ${b.name}</span>
+            <span class="${b.prog >= 100 ? 'text-emerald-600' : 'text-violet-600'}">${b.prog >= 100 ? 'Unlocked ✓' : b.prog + '%'}</span>
+          </div>
+          <div class="w-full h-2 bg-slate-200/80 rounded-full overflow-hidden">
+            <div class="h-full ${b.prog >= 100 ? 'bg-emerald-500' : 'bg-violet-500'} rounded-full transition-all duration-500" style="width:${b.prog}%"></div>
+          </div>
+          <p class="text-[11px] mp-muted">${b.desc}</p>
+        </div>
+      `).join('');
+    }
+
+    // ===================================================================
+    // SCREEN 7: CALM TOOLKIT & UX LAB
+    // ===================================================================
+    // 1. 4-7-8 Breathing Visualizer
+    let breathTimer = null;
+    let breathRunning = false;
+
+    function toggleBreathingExercise() {
+      const btn = document.getElementById('btn-breath-toggle');
+      const orb = document.getElementById('breath-orb');
+      if (breathRunning) {
+        breathRunning = false;
+        clearTimeout(breathTimer);
+        orb.className = 'breath-orb w-28 h-28 rounded-full bg-gradient-to-br from-violet-500 to-sky-400 text-white flex flex-col items-center justify-center shadow-lg';
+        document.getElementById('breath-phase').textContent = 'Ready';
+        document.getElementById('breath-count').textContent = '4-7-8';
+        btn.textContent = '▶ Start Breathing';
+        return;
+      }
+      breathRunning = true;
+      btn.textContent = '⏹ Stop Breathing';
+      runBreathPhase('Inhale', 4, 'breath-inhale');
+    }
+
+    function runBreathPhase(phase, secs, cls) {
+      if (!breathRunning) return;
+      const orb = document.getElementById('breath-orb');
+      orb.classList.remove('breath-inhale', 'breath-hold', 'breath-exhale');
+      orb.classList.add(cls);
+      document.getElementById('breath-phase').textContent = phase;
+      let rem = secs;
+      document.getElementById('breath-count').textContent = rem + 's';
+
+      const tick = () => {
+        if (!breathRunning) return;
+        rem--;
+        if (rem > 0) {
+          document.getElementById('breath-count').textContent = rem + 's';
+          breathTimer = setTimeout(tick, 1000);
+        } else {
+          if (phase === 'Inhale') runBreathPhase('Hold', 7, 'breath-hold');
+          else if (phase === 'Hold') runBreathPhase('Exhale', 8, 'breath-exhale');
+          else runBreathPhase('Inhale', 4, 'breath-inhale');
+        }
+      };
+      breathTimer = setTimeout(tick, 1000);
+    }
+
+    // 2. 20-20-20 Eye-Strain Timer
+    let eyeInterval = null;
+    function startEyeTimer() {
+      clearInterval(eyeInterval);
+      let s = 20;
+      document.getElementById('eye-timer-display').textContent = s + 's';
+      document.getElementById('eye-timer-msg').textContent = 'Look 20 feet away now... 👀';
+      eyeInterval = setInterval(() => {
+        s--;
+        if (s > 0) {
+          document.getElementById('eye-timer-display').textContent = s + 's';
+        } else {
+          clearInterval(eyeInterval);
+          document.getElementById('eye-timer-display').textContent = 'Done!';
+          document.getElementById('eye-timer-msg').textContent = 'Eyes refreshed! +5 XP';
+          state.xp += 5;
+          updateAllKPIs();
+          showToast('👁️ 20-20-20 Eye Reset Complete! (+5 XP)', 'sky');
+        }
+      }, 1000);
+    }
+
+    // 3. Web Audio API Calm Soundscape
+    let audioCtx = null;
+    let audioNode = null;
+    let gainNode = null;
+    let audioRunning = false;
+
+    function toggleSoundscape() {
+      if (audioRunning) stopSoundscape();
+      else startSoundscape();
+    }
+
+    function startSoundscape() {
+      stopSoundscape();
+      const AudioContext = window.AudioContext || window.webkitAudioContext;
+      audioCtx = new AudioContext();
+      gainNode = audioCtx.createGain();
+      const vol = document.getElementById('sound-vol-slider').value / 100;
+      gainNode.gain.value = vol * 0.25;
+      gainNode.connect(audioCtx.destination);
+
+      const type = document.getElementById('sound-type-select').value;
+      if (type === 'brown') {
+        const bufferSize = 2 * audioCtx.sampleRate;
+        const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+        const data = buffer.getChannelData(0);
+        let lastOut = 0.0;
+        for (let i = 0; i < bufferSize; i++) {
+          const white = Math.random() * 2 - 1;
+          data[i] = (lastOut + 0.02 * white) / 1.02;
+          lastOut = data[i];
+          data[i] *= 3.0;
+        }
+        const noise = audioCtx.createBufferSource();
+        noise.buffer = buffer;
+        noise.loop = true;
+        noise.connect(gainNode);
+        noise.start();
+        audioNode = noise;
+      } else {
+        const osc = audioCtx.createOscillator();
+        osc.type = 'sine';
+        osc.frequency.value = 174; // Soothing low frequency
+        osc.connect(gainNode);
+        osc.start();
+        audioNode = osc;
+      }
+      audioRunning = true;
+      document.getElementById('btn-sound-toggle').textContent = '⏹ Stop Calm Sound';
+      showToast('🎧 Calm soundscape playing', 'emerald');
+    }
+
+    function stopSoundscape() {
+      if (audioNode) { try { audioNode.stop(); } catch (e) {} audioNode = null; }
+      if (audioCtx) { try { audioCtx.close(); } catch (e) {} audioCtx = null; }
+      audioRunning = false;
+      document.getElementById('btn-sound-toggle').textContent = '▶ Play Calm Sound';
+    }
+
+    function updateSoundVolume(val) {
+      document.getElementById('sound-vol-label').textContent = val + '%';
+      if (gainNode) gainNode.gain.value = (val / 100) * 0.25;
+    }
+
+    // 4. Usability Testing & Iteration Showcase
+    function setUXView(mode) {
+      const bBtn = document.getElementById('ux-btn-before');
+      const aBtn = document.getElementById('ux-btn-after');
+      if (mode === 'before') {
+        bBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-rose-600 text-white shadow-sm transition';
+        aBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 transition';
+        document.getElementById('ux-iteration-cards').innerHTML = `
+          <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-950 text-xs sm:text-sm space-y-1">
+            <div class="font-extrabold">Iteration 1 (Before): Cluttered Home Screen</div>
+            <p>Peer testers felt overwhelmed by 12 raw numbers and red warning banners on the first screen, increasing digital anxiety.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-950 text-xs sm:text-sm space-y-1">
+            <div class="font-extrabold">Iteration 2 (Before): Intrusive Detox Alerts</div>
+            <p>Strict pop-up alerts saying "STOP USING YOUR PHONE!" caused users to dismiss the app instead of taking breaks.</p>
+          </div>`;
+      } else {
+        aBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold bg-violet-600 text-white shadow-sm transition';
+        bBtn.className = 'px-3.5 py-1.5 rounded-lg text-xs font-bold text-slate-600 transition';
+        document.getElementById('ux-iteration-cards').innerHTML = `
+          <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-950 text-xs sm:text-sm space-y-1">
+            <div class="font-extrabold">Iteration 1 (After): Calm-Tech Visual Hierarchy</div>
+            <p>Introduced a single Wellness Score ring, soft lavender/sky themes, 1-click mood strip, and plain-language chart explanations to reduce cognitive load.</p>
+          </div>
+          <div class="p-4 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-950 text-xs sm:text-sm space-y-1">
+            <div class="font-extrabold">Iteration 2 (After): Empathetic AI Nudges + Snooze</div>
+            <p>Replaced harsh alerts with gentle toast nudges ("Take a 5-min breathing break") and a guilt-free 30-minute snooze option.</p>
+          </div>`;
+      }
+    }
+
+    function exportSummaryMarkdown() {
+      const md = `# MindPatch — Digital Wellness Summary\n\n- **Wellness Score:** ${computeWellnessScore()}/100\n- **Current Mood:** ${state.currentMood}/5\n- **Today's Screen Time:** ${getTotalScreenTime()}h (Goal: ${state.screenGoal}h)\n- **Active Streak:** ${state.streak} days\n- **Detox Minutes Completed:** ${state.detoxMinutes} mins\n- **Journal Entries:** ${state.journalEntries.length}\n- **Mindful XP:** ${state.xp} XP\n`;
+      downloadFile('MindPatch_Wellness_Summary.md', md);
+      showToast('📄 Summary exported as .md!', 'emerald');
+    }
+
+    function resetDemoData() {
+      localStorage.removeItem(STORAGE_KEY);
+      state = getDefaultState();
+      initAppUI();
+      showToast('🔄 Demo data reset to default!', 'sky');
+    }
+
+    function downloadFile(filename, content) {
+      const blob = new Blob([content], { type: 'text/plain;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename;
+      a.click();
+      URL.revokeObjectURL(url);
+    }
+
+    // ===================================================================
+    // 5 LIVE CHART.JS GRAPHS
+    // ===================================================================
+    function initCharts() {
+      const commonOpts = { responsive: true, maintainAspectRatio: false };
+
+      // Graph 1: Wellness Balance Radar
+      chartRadar = new Chart(document.getElementById('chart-radar'), {
+        type: 'radar',
+        data: {
+          labels: ['Emotional Balance', 'Screen Hygiene', 'Focus / Detox', 'Gratitude', 'Habit Consistency'],
+          datasets: [{
+            label: 'Your Balance',
+            data: [80, 75, 70, 65, 78],
+            backgroundColor: 'rgba(124, 58, 237, 0.2)',
+            borderColor: '#7C3AED',
+            pointBackgroundColor: '#7C3AED',
+            borderWidth: 2
+          }]
+        },
+        options: { ...commonOpts, scales: { r: { min: 0, max: 100, ticks: { stepSize: 25 } } }, plugins: { legend: { display: false } } }
+      });
+
+      // Graph 2: 7-Day Mood vs. Screen-Time Correlation
+      chartMoodScreen = new Chart(document.getElementById('chart-mood-screen'), {
+        type: 'bar',
+        data: {
+          labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+          datasets: [
+            { label: 'Screen Time (hrs)', data: state.weeklyScreen, backgroundColor: 'rgba(2, 132, 199, 0.35)', borderColor: '#0284C7', borderWidth: 1, borderRadius: 8, yAxisID: 'y' },
+            { label: 'Mood Score (1–5)', data: state.weeklyMood, type: 'line', borderColor: '#7C3AED', backgroundColor: '#7C3AED', tension: 0.35, borderWidth: 3, yAxisID: 'y1' }
+          ]
+        },
+        options: {
+          ...commonOpts,
+          scales: {
+            y: { position: 'left', min: 0, max: 10, title: { display: true, text: 'Screen Hours' } },
+            y1: { position: 'right', min: 1, max: 5, grid: { drawOnChartArea: false }, title: { display: true, text: 'Mood (1-5)' } }
+          }
+        }
+      });
+
+      // Graph 3: Screen-Time Category Doughnut
+      chartScreenDoughnut = new Chart(document.getElementById('chart-screentime-doughnut'), {
+        type: 'doughnut',
+        data: {
+          labels: ['Social Media', 'Study & Lectures', 'Entertainment', 'Gaming'],
+          datasets: [{
+            data: [1.5, 1.5, 1.0, 0.5],
+            backgroundColor: ['#FB7185', '#10B981', '#F59E0B', '#8B5CF6'],
+            borderWidth: 2
+          }]
+        },
+        options: { ...commonOpts, cutout: '62%' }
+      });
+
+      // Graph 4: 5-Day AI Adaptation Line Chart
+      chartAIAdapt = new Chart(document.getElementById('chart-ai-adapt'), {
+        type: 'line',
+        data: {
+          labels: ['Day 1', 'Day 2', 'Day 3', 'Day 4', 'Day 5'],
+          datasets: [
+            { label: 'Evening Screen Fatigue (hrs)', data: state.aiAdaptation.fatigue, borderColor: '#F59E0B', backgroundColor: 'rgba(245, 158, 11, 0.15)', fill: true, tension: 0.35, borderWidth: 3 },
+            { label: 'Mood Recovery (1–5)', data: state.aiAdaptation.recovery, borderColor: '#059669', backgroundColor: 'rgba(5, 150, 105, 0.12)', fill: true, tension: 0.35, borderWidth: 3 }
+          ]
+        },
+        options: { ...commonOpts, scales: { y: { min: 0, max: 8 } } }
+      });
+
+      // Graph 5: Weekly Habit Completion Bar Chart
+      chartHabitsBar = new Chart(document.getElementById('chart-habits-bar'), {
+        type: 'bar',
+        data: {
+          labels: ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'],
+          datasets: [{
+            label: 'Habits Completed',
+            data: state.weeklyHabits,
+            backgroundColor: 'rgba(5, 150, 105, 0.7)',
+            borderRadius: 10
+          }]
+        },
+        options: { ...commonOpts, scales: { y: { min: 0, max: 7, ticks: { stepSize: 1 } } } }
+      });
+    }
+
+    function updateCharts() {
+      if (!chartRadar) return;
+      const totalST = getTotalScreenTime();
+      const doneHabits = state.habits.filter(h => h.done).length;
+      const habitPct = state.habits.length ? Math.round((doneHabits / state.habits.length) * 100) : 50;
+
+      chartRadar.data.datasets[0].data = [
+        Math.round((state.currentMood / 5) * 100),
+        Math.max(20, Math.min(100, Math.round((state.screenGoal / Math.max(1, totalST)) * 85))),
+        Math.min(100, Math.round((state.detoxMinutes / 45) * 100)),
+        Math.min(100, state.journalEntries.length * 25),
+        habitPct
+      ];
+      chartRadar.update();
+
+      chartMoodScreen.data.datasets[0].data = state.weeklyScreen;
+      chartMoodScreen.data.datasets[1].data = state.weeklyMood;
+      chartMoodScreen.update();
+
+      const c = state.screenCategories;
+      chartScreenDoughnut.data.datasets[0].data = [c.social, c.study, c.ent, c.gaming];
+      chartScreenDoughnut.update();
+
+      chartAIAdapt.data.datasets[0].data = state.aiAdaptation.fatigue;
+      chartAIAdapt.data.datasets[1].data = state.aiAdaptation.recovery;
+      chartAIAdapt.update();
+
+      chartHabitsBar.data.datasets[0].data = state.weeklyHabits;
+      chartHabitsBar.update();
+    }
+
+    // ===================================================================
+    // INITIALIZE APPLICATION
+    // ===================================================================
+    function initAppUI() {
+      document.body.classList.remove('theme-lavender', 'theme-sky', 'theme-sage', 'theme-night');
+      document.body.classList.add(`theme-${state.theme}`);
+      document.getElementById('theme-switcher').value = state.theme;
+      document.body.classList.toggle('large-text', state.largeText);
+
+      // Sync Screen-time inputs
+      Object.keys(state.screenCategories).forEach(k => {
+        document.getElementById(`st-num-${k}`).value = state.screenCategories[k];
+        document.getElementById(`st-range-${k}`).value = Math.min(8, state.screenCategories[k]);
+      });
+      document.getElementById('st-goal-slider').value = state.screenGoal;
+      document.getElementById('st-goal-label').textContent = state.screenGoal.toFixed(1) + ' hrs';
+      document.getElementById('bookmarked-count').textContent = `${state.bookmarkedTips.length} bookmarked`;
+
+      updateScreenLimitBadge();
+      renderMoodHistory();
+      renderAppBlockers();
+      renderJournalEntries();
+      renderHabits();
+      generateAIDetoxPlan();
+      setUXView('after');
+      updateAllKPIs();
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      initCharts();
+      initAppUI();
+    });
+  </script>
+</body>
+</html>
