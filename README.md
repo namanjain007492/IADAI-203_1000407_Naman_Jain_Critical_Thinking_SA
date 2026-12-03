@@ -19,10 +19,9 @@
 | **School Name** | Jain Vidyalaya |
 | **CRS Name** | Artificial Intelligence |
 | **Course Name** | Critical and Creative Thinking |
-| **Assessment Type** | Summative Assessment (Individual — 60 Marks) |
+| **Assessment Type** | Summative Assessment  |
 | **Selected Scenario** | Scenario 2: MindPatch — Digital Detox & Wellness Planner |
-| **Repository Naming Format** | `IADAI-203(1000407)-NamanJain` |
-| **Live Prototype / Figma Link** | `[Insert Your Figma / Netlify / GitHub Pages Link Here]` |
+| **Live Prototype ** | `[https://01a23a72-0143-7602-8cf0-2f98e1a1ec35.codepen.dev/]` |
 
 ---
 
@@ -301,12 +300,10 @@ IADAI-203(1000407)-NamanJain/
 ### How to Run Locally
 1. **Clone the repository:**
    ```bash
-   git clone [https://github.com/YourUsername/IADAI-203-1000407-NamanJain.git](https://github.com/YourUsername/IADAI-203-1000407-NamanJain.git)
+   git clone [https://github.com/namanjain007492/IADAI-203_1000407_Naman_Jain_Critical_Thinking_SA.git](https://github.com/namanjain007492/IADAI-203_1000407_Naman_Jain_Critical_Thinking_SA.git)
    ```
 2. **Open the prototype:**
    - Double-click `index.html` in any modern browser (Chrome, Edge, Safari, Firefox) — **no build tools, servers, or API keys required**.
-3. **Collaborator Access (Submission Requirement):**
-   - Ensure repository access is shared with: `ai.assignments@wacpinternational.org`
 
 ---
 
