@@ -278,8 +278,8 @@ Over a simulated 5-day log:
 | :--- | :---: | :--- |
 | **Home Dashboard** | `![Home Dashboard](Screenshot 2026-12-03 113723.png)` | Daily Wellness Score, 1-click mood bar, and live AI nudge. |
 | **Mood & Screen-Time Analytics** | `![Analytics](Screenshot 2026-12-03 113813.png)` | Interactive sliders paired with live Chart.js visualizations and explanations. |
-| **AI Detox Planner** | `![AI Planner](screenshots/03-ai-detox-planner.png)` | Live decision flowchart, countdown timer, and 5-day adaptive simulator. |
-| **Gratitude & Calm Toolkit** | `![Calm Toolkit](screenshots/04-calm-toolkit.png)` | Journal export, 4-7-8 breathing visualizer, and ambient soundscape. |
+| **AI Detox Planner** | `![AI Planner](Screenshot 2026-12-03 113842.png)` | Live decision flowchart, countdown timer, and 5-day adaptive simulator. |
+| **Gratitude & Calm Toolkit** | `![Calm Toolkit](Screenshots 2026-12-03 113900.png)` | Journal export, 4-7-8 breathing visualizer, and ambient soundscape. |
 
 ---
 
